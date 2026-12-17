@@ -197,6 +197,11 @@ h2{font-size:19px;margin:20px 0 8px}h3{font-size:15px;margin:16px 0 7px;color:#6
 .tile.done::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:600;color:#a07d10}
 @media(prefers-reduced-motion:reduce){.tile.bad{animation:none}}
 /* ===== 过关总结滑图 ===== */
+.mnexword{background:none;border:0;font:inherit;color:inherit;cursor:pointer;padding:2px 4px;border-radius:8px}
+.mnexword:active{background:rgba(0,0,0,.08)}
+.finalsurprise{text-align:center;margin:14px auto;max-width:520px;padding:20px 16px;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(255,231,238,.85));border:2px dashed #e58bb0}
+.finalsurprise .fgift{font-size:44px;line-height:1.1}
+.finalsurprise h3{margin:6px 0 4px;font-size:20px}
 .sumhead{text-align:center;padding:8px 6px 2px}
 .sumhead .big{font-size:24px;font-weight:600}
 .sumscroll{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 8% 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -903,6 +908,23 @@ function dueList(){return CARDS.filter(isDue);}
 
 /* ---------- 读音：5457条全部内嵌在本页（AAC拼接流切片），点下立刻播，断网也能听 ---------- */
 var player=document.getElementById("player");
+player.volume=1;
+/* 所有读音调大调清晰：增益1.7倍+压缩防破音，第一次点按时接通 */
+var __gainCtx=null;
+function boostPlayer(){
+  try{
+    if(__gainCtx){if(__gainCtx.state==="suspended")__gainCtx.resume();return;}
+    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    __gainCtx=new AC();
+    var src=__gainCtx.createMediaElementSource(player);
+    var comp=__gainCtx.createDynamicsCompressor();
+    comp.threshold.value=-18;comp.knee.value=18;comp.ratio.value=6;comp.attack.value=.003;comp.release.value=.18;
+    var g=__gainCtx.createGain();g.gain.value=1.7;
+    src.connect(comp);comp.connect(g);g.connect(__gainCtx.destination);
+    if(__gainCtx.state==="suspended")__gainCtx.resume();
+  }catch(e){}
+}
+document.addEventListener("pointerdown",boostPlayer,{passive:true});
 var playingBtn=null;
 function stopMark(){if(window.__seqPlaying)return;if(playingBtn){playingBtn.classList.remove("playing");playingBtn=null;}}
 player.addEventListener("ended",stopMark);
@@ -966,6 +988,9 @@ function audioURL(idx){
 }
 var playToken=0;
 function playFile(file,text,btn,rate){
+  boostPlayer();
+  /* 四十音单音节：加速短读，不拉长音 */
+  if(!rate&&text&&/^[\uAC00-\uD7A3]$/.test(String(text).trim()))rate=1.3;
   if(window.bgmDuck)bgmDuck();
   window.__seqPlaying=false;try{player.onended=null;}catch(e){}
   var myToken=++playToken;
@@ -1074,7 +1099,7 @@ function speakFallback(text,btn,rate){
   try{
     cancelTTS();
     var u=new SpeechSynthesisUtterance(text);
-    u.lang="ko-KR";u.rate=rate||.85;u.pitch=1;
+    u.lang="ko-KR";u.volume=1;u.rate=(text&&text.length<=2)?Math.max(rate||1,1):(rate||.95);u.pitch=1;
     u.onend=u.onerror=function(){
       if(btn&&playingBtn===btn)stopMark();
       if(window.bgmResumeSoon)bgmResumeSoon(900);
@@ -1768,7 +1793,7 @@ function introHTML(){
     +'<div class="psub">'+esc(rom)+(mn?' · 谐音「'+esc(mn[0])+'」':"")+'</div>'
     +(mn?'<div class="note" style="margin-top:8px">'+esc(mn[1])+'</div>':"")
     +'<button class="bigplay" data-play="'+esc(c.audio||"")+'" data-text="'+esc(c.audioText)+'" aria-label="听这个音">▶ 听这个音</button>'
-    +(c.exKo?'<div class="introex"><span class="lab">例词</span><b>'+esc(c.exKo)+'</b>'+(c.exZh?' · '+esc(c.exZh):"")+'</div>':"")
+    +(c.exKo?'<div class="introex"><span class="lab">例词</span><button type="button" class="mnexword" data-speak="'+esc(c.exKo)+'" aria-label="点读例词 '+esc(c.exKo)+'"><b>'+esc(c.exKo)+'</b> 🔊</button>'+(c.exZh?' · '+esc(c.exZh):"")+'</div>':"")
     +'<div class="introacts">'
     +'<button class="mnbtn" data-mnemonic="'+c.id+'">谐音记法</button>'
     +'<button class="soundvid" data-sound-video="'+c.id+'">▶ 养乐多讲这个音</button>'
@@ -2195,16 +2220,8 @@ lines:[["윤호 允浩", "형, 나 용돈 좀 빌려줘.", "哥，借我点零�
 grammar:[["-아/어 줘", "请为我做：빌려줘 借给我；청소해 줘 帮我打扫。"], ["-기로 했어", "约好做：떡볶이 먹기로 했어 约好去吃炒年糕。"], ["-으면", "如果：약속 어기면 如果失约。"]],
 words:[["용돈", "零花钱", "용돈 좀 빌려줘"], ["갚다", "偿还", "아직 안 갚았잖아"], ["약속하다", "约定、保证", "꼭 갚을게, 약속해"], ["제발", "求你了", "형밖에 없어, 제발"], ["떡볶이", "炒年糕", "떡볶이 먹기로 했어"]],
 scene:"借钱套：용돈 좀 빌려줘, 꼭 갚을게 借我点钱，一定还你。"},
-{"tab": "drama", "group": "07 · 슬기로운 의사생활 机智医生生活 TOPIK3-4 · 라면", "title": "好朋友一起吃拉面", "bvid": "", "vlabel": "", "start": 0,
-lines:[["익준 翼俊", "너희 열까지 세고 먹어, 알았지?", "你们数到十再吃，知道了？"], ["친구 朋友", "잘했어, 조련사.", "做得好，驯兽师。"], ["정원 政源", "야, 너희 집인데 왜 내가 라면을 끓여?", "喂，在你家为什么是我煮拉面？"], ["익준 翼俊", "네가 끓인다고 했잖아.", "不是你说要煮的吗。"], ["정원 政源", "내가?", "是我吗？"], ["익준 翼俊", "너희한테 할 말이 있어.", "我有话跟你们说。"], ["송화 颂华", "먹보들이 깜짝 놀라겠네.", "吃货们要吓一跳了。"], ["준완 俊完", "뭔데, 빨리 말해 봐.", "什么事，快说说看。"], ["익준 翼俊", "일단 먹고 말하자. 라면 불겠다.", "先吃再说，面要坨了。"], ["석형 硕亨", "그래, 다 먹고 천천히 얘기해.", "对，吃完慢慢说。"]],
-grammar:[["-고 먹어", "…完再吃：열까지 세고 먹어 数到十再吃。"], ["-잖아", "不是…吗：네가 끓인다고 했잖아 不是你说要煮的吗。"], ["-겠다", "要…了：라면 불겠다 面要坨了。"]],
-words:[["라면", "拉面", "왜 내가 라면을 끓여"], ["끓이다", "煮", "네가 끓인다고 했잖아"], ["세다", "数", "열까지 세고 먹어"], ["할 말", "要说的话", "할 말이 있어"], ["깜짝 놀라다", "吓一跳", "깜짝 놀라겠네"]],
-scene:"朋友聚餐套：할 말이 있어 我有话说；일단 먹고 말하자 先吃再说。"},
-{"tab": "drama", "group": "08 · 슬기로운 의사생활 机智医生生活 TOPIK3-4 · 엘리베이터", "title": "随时提问的教授", "bvid": "", "vlabel": "", "start": 0,
-lines:[["준완 俊完", "그런데 홍도야, 너 지금 눈 뜨고 있는 거야?", "话说弘道，你现在睁着眼睛吗？"], ["홍도 弘道", "안녕하세요.", "您好。"], ["준완 俊完", "환자 상담, 너는?", "患者咨询，你呢？"], ["홍도 弘道", "자러 가요.", "去睡觉。"], ["준완 俊完", "요즘 소아외과에 있어?", "最近在小儿外科吗？"], ["홍도 弘道", "네, 아까 수술을 도왔어요.", "是的，刚才协助了手术。"], ["준완 俊完", "병 두 개랑 병 세 개의 차이는 뭐야?", "两个瓶子和三个瓶子的区别是什么？"], ["홍도 弘道", "힌트 좀 주시겠어요?", "能给点提示吗？"], ["준완 俊完", "힌트는 없어. 내일까지 알아 와.", "没有提示，明天之前查出来。"], ["홍도 弘道", "네, 교수님. 꼭 알아 오겠습니다.", "好的教授，一定查出来。"]],
-grammar:[["-고 있는 거야?", "正在…吗：눈 뜨고 있는 거야 睁着眼睛吗。"], ["-러 가요", "去做：자러 가요 去睡觉。"], ["-아/어 오다", "去…回来：알아 와 查出来（去弄明白再回来）。"]],
-words:[["환자", "患者", "환자 상담"], ["상담", "咨询", "환자 상담"], ["수술", "手术", "수술을 도왔어요"], ["차이", "区别", "차이는 뭐야"], ["힌트", "提示", "힌트 좀 주시겠어요"]],
-scene:"被提问难住套：힌트 좀 주세요 请给点提示；차이는 뭐예요 区别是什么。"},
+{"tab": "drama", "group": "07 · 슬기로운 의사생활 机智医生生活 TOPIK3-4 · 떡볶이", "title": "跟读练习① 炒年糕和短信", "bvid": "BV1Gu411t7S7", "vlabel": "《机智医生生活》跟读练习(1)只看 0:00–1:30 · 中韩双语硬字幕，每句重复跟读", "start": 0, "seg": 90, "lines": [["", "뭐 시켰는데?", "点了什么？", 4], ["", "너 또 떡볶이 시켰지?", "你又点炒年糕了吧？", 10], ["", "언제쯤 답이 올까요?", "什么时候能有答复呢？", 21], ["", "먹어, 먼저.", "你先吃。", 30], ["", "햄버거 시키지.", "点汉堡多好。", 39], ["", "안 매운 거야, 일 단계 그냥 처먹어.", "不辣的，一级辣度，吃吧。", 46], ["", "아직 문자 안 하셨어요?", "还没发短信过去吗？", 61], ["", "저희도 최종 확인 하느라고요.", "我们也要做最后确认。", 74], ["", "지금 문자 드릴 겁니다.", "现在就给您发短信。", 74]], "grammar": [["-지?", "猜测确认：또 떡볶이 시켰지? 你又点炒年糕了吧？"], ["언제쯤 -을까요?", "什么时候能…呢：언제쯤 답이 올까요? 什么时候能有答复呢？"], ["-느라고요", "因为忙着做…：최종 확인 하느라고요 因为要做最后确认。"], ["-(으)ㄹ 겁니다", "将要…，正式：지금 문자 드릴 겁니다 现在就给您发短信。"]], "words": [["떡볶이", "炒年糕", "너 또 떡볶이 시켰지?"], ["시키다", "点（餐）", "뭐 시켰는데?"], ["답", "答复", "언제쯤 답이 올까요?"], ["문자", "短信", "아직 문자 안 하셨어요?"], ["최종 확인", "最后确认", "저희도 최종 확인 하느라고요."]], "scene": "点外卖套：뭐 시켰어요? 点了什么？催回复套：언제쯤 답이 올까요? 什么时候能有答复？"},
+{"tab": "drama", "group": "08 · 슬기로운 의사생활 机智医生生活 TOPIK3-4 · 겸사겸사", "title": "跟读练习② 顺便换衣服", "bvid": "BV1KP41197rP", "vlabel": "《机智医生生活》跟读练习(2)只看 0:00–1:30 · 中韩双语硬字幕，每句重复跟读", "start": 0, "seg": 90, "lines": [["", "이게 내 거야?", "这是我的吗？", 3], ["", "옷은 또 언제 갈아입었대?", "衣服又是什么时候换的？", 10], ["", "그럼 그 꼴로 로비를 어떻게 나와?", "那我那个样子怎么来大厅啊？", 23], ["", "회진도 있고, 그래서 겸사겸사.", "还有查房，所以顺便了。", 38], ["", "초스피드로 해결하고, 초스피드로 갈아입고 나왔지.", "超快速解决、超快速换好衣服就出来了。", 51], ["", "겸사겸사.", "顺便。", 67], ["", "네가 생각하는 그런 거 아니야.", "不是你想的那样。", 74], ["", "내 괄약근 아직 쫀쫀해.", "我的括约肌还很紧致呢。", 86]], "grammar": [["겸사겸사", "顺便：회진도 있고, 그래서 겸사겸사 还有查房，所以顺便了。"], ["-대?", "转述疑问：언제 갈아입었대? 说是什么时候换的？"], ["그런 거 아니야", "不是那样的，澄清误会：네가 생각하는 그런 거 아니야 不是你想的那样。"]], "words": [["갈아입다", "换衣服", "옷은 또 언제 갈아입었대?"], ["로비", "大厅", "그 꼴로 로비를 어떻게 나와?"], ["회진", "查房", "회진도 있고"], ["겸사겸사", "顺便", "그래서 겸사겸사"], ["생각하다", "想、认为", "네가 생각하는 그런 거 아니야"]], "scene": "顺便办事套：겸사겸사 왔어요 顺便过来的；被误会时说 그런 거 아니야 不是那样的。"},
 {"tab": "drama", "group": "09 · 슬기로운 의사생활 机智医生生活 TOPIK3-4 · 생일", "title": "硕亨过生日", "bvid": "", "vlabel": "", "start": 0,
 lines:[["간호사 护士", "교수님, 지금 바로 치료실로 와 주세요.", "教授，请马上到治疗室来。"], ["석형 硕亨", "알았어요.", "知道了。"], ["모두 大家", "교수님, 생일 축하해요! 서프라이즈!", "教授，生日快乐！惊喜！"], ["모두 大家", "생일 축하합니다, 사랑하는 양 교수님.", "祝你生日快乐，亲爱的杨教授。"], ["석형 硕亨", "이게 다 뭐예요? 고마워요, 정말.", "这都是什么呀？真的谢谢。"], ["민하 敏河", "교수님, 케이크 촛불부터 끄세요.", "教授，先吹蛋糕蜡烛吧。"], ["석형 硕亨", "소원 빌고 끌게요.", "许个愿再吹。"], ["익준 翼俊", "소원은 뭔데? 말하면 안 이뤄진대.", "愿望是什么？说出来就不灵了。"], ["석형 硕亨", "우리 환자들 다 건강했으면 좋겠어요.", "希望我们的患者都健康。"], ["모두 大家", "역시 양 교수님! 박수!", "不愧是杨教授！鼓掌！"]],
 grammar:[["-아/어 주세요", "请…：와 주세요 请过来。"], ["-부터", "先：촛불부터 끄세요 先吹蜡烛。"], ["-았/었으면 좋겠다", "希望…：건강했으면 좋겠어요 希望健康。"]],
@@ -3003,7 +3020,7 @@ function treeNodeHTML(lv,unlocked){
   return '<button class="tnode'+(locked?" locked":"")+(mile?" mile":"")+(lv===unlocked?" current":"")
     +'" style="left:'+xs[(lv-1)%10]+'%;top:'+treeY(lv)+'px" data-level="'+lv+'" '+(locked?"disabled":"")
     +' aria-label="第'+lv+'关'+(locked?"，未解锁":lv===unlocked?"，当前关":"")+'">'
-    +dollHTML(lv-1)+'<span class="tlv">'+(lv%100===0?"♛ ":"")+'第'+lv+'关</span>'
+    +dollHTML(lv-1)+'<span class="tlv">'+(lv===LEVELS?"🎁 终点关惊喜 · ":lv%100===0?"♛ ":"")+'第'+lv+'关</span>'
     +(stars?'<span class="tstars">'+"★".repeat(stars)+'</span>':locked?'<span class="tlock">未解锁</span>':lv===unlocked?'<span class="tlock">当前关</span>':"")
     +'</button>';
 }
@@ -3175,7 +3192,8 @@ function drawMatch(){
     var html='<div class="sumhead"><div class="big">过关！'+"★".repeat(stars)+'</div>'
     +'<div class="sumguard"><img src="'+IMG[lg2.img]+'" alt=""><span>我出来放烟花啦</span></div>'
     +'<p class="note">第'+match.level+'关 · '+match.seg.name+' · 错了 '+match.mistakes+' 次'
-    +(match.level<LEVELS?"，已解锁第"+(match.level+1)+"关":"，树顶到啦")+'。</p></div>';
+    +(match.level<LEVELS?"，已解锁第"+(match.level+1)+"关":"，树顶到啦")+'。</p></div>'
+    +(match.level>=LEVELS?'<section class="finalsurprise" aria-label="终点关惊喜"><div class="fgift">🎁</div><h3>终点关惊喜</h3><p class="note" style="margin:0">内容待定——位置先给你留好啦，定好了就放进来。爬到树顶的你，先收下这份期待。</p></section>':"");
     if(match.kind==="quiz"){
       html+='<div class="qreview">'+match.questions.map(function(q,i){
         return '<article class="qrev"><div class="qrevtype">'+(i+1)+'. '+esc(q.type)+'</div>'
@@ -3337,7 +3355,7 @@ function openMnemonic(c){
     +'<div class="mnhan">谐音「'+esc(m[0])+'」</div>'
     +'<div class="mnkou">'+esc(m[1])+'</div>'
     +'<div class="mnshape">形状联想：'+esc(m[2])+'</div>'
-    +(c.exKo?'<div class="mnex">例词 <b>'+esc(c.exKo)+'</b> · '+esc(c.exZh||"")+' <button class="play" data-play="'+esc(c.audio||"")+'" data-text="'+esc(c.audioText)+'" aria-label="听读音">▶</button></div>':"")
+    +(c.exKo?'<div class="mnex">例词 <button type="button" class="mnexword" data-speak="'+esc(c.exKo)+'" aria-label="点读例词 '+esc(c.exKo)+'"><b>'+esc(c.exKo)+'</b> 🔊</button> · '+esc(c.exZh||"")+' <span class="note">点例词听读音</span></div>':"")
     +'<div class="mnbar"><i></i></div></div>'
     +'<div class="popbtns"><button data-mn-prev="1" '+(idx<=0?"disabled":"")+'>上一个音</button>'
     +'<button class="primary" data-mn-replay="1">重播谐音视频</button>'
@@ -3350,7 +3368,16 @@ function openMnemonic(c){
     if(e.target.closest("[data-mn-next]")&&idx<sounds.length-1){openMnemonic(sounds[idx+1]);return;}
   });
   document.body.appendChild(sheet);
+  var mnSeq=(window.__mnSeq=(window.__mnSeq||0)+1);
   if(c.audio)playFile(c.audio,c.audioText,null);
+  if(c.exKo){
+    if(typeof preloadForText==="function")preloadForText(c.exKo);
+    setTimeout(function(){
+      if(window.__mnSeq!==mnSeq||!document.body.contains(sheet))return;
+      var wb=sheet.querySelector(".mnexword");
+      playFile(null,c.exKo,wb);
+    },1150);
+  }
 }
 var SOUND_VIDEO_PAGES={"ㅏ": 1, "ㅑ": 1, "ㅓ": 1, "ㅕ": 1, "ㅗ": 1, "ㅛ": 1, "ㅜ": 1, "ㅠ": 1, "ㅡ": 1, "ㅣ": 1, "ㅐ": 9, "ㅒ": 9, "ㅔ": 9, "ㅖ": 9, "ㅘ": 9, "ㅙ": 9, "ㅚ": 9, "ㅝ": 9, "ㅞ": 9, "ㅟ": 9, "ㅢ": 9, "ㄱ": 2, "ㄴ": 2, "ㄷ": 2, "ㄹ": 2, "ㅁ": 4, "ㅂ": 4, "ㅅ": 4, "ㅇ": 4, "ㅈ": 4, "ㅊ": 5, "ㅋ": 5, "ㅌ": 5, "ㅍ": 5, "ㅎ": 5, "ㄲ": 6, "ㄸ": 6, "ㅃ": 6, "ㅆ": 6, "ㅉ": 6};
 var SOUND_VIDEO_EP={"1": "发音01期-基础元音", "2": "发音02期-基础辅音上", "4": "发音03期-基础辅音下", "5": "发音04期-进阶辅音上", "6": "发音05期-进阶辅音下", "9": "发音06期-进阶元音", "10": "发音07期-收音"};
@@ -3420,13 +3447,13 @@ function openWrite(text,audioFile,audioText){
   var wrap=document.createElement("div");
   wrap.className="writewrap";wrap.id="writewrap";
   wrap.innerHTML='<div class="writesheet" role="dialog" aria-label="手写练习"><div class="popgrab"></div>'
-  +'<h3>手写练习 · '+esc(text)+'</h3><p class="wsub">用手指照着淡字描一遍，写完点「隐藏描红」自己再写一次。韩语一个字一个格子，顺序别乱。</p>'
+  +'<h3 id="wtitle">手写练习 · '+esc(text)+'（第1遍 · 描红）</h3><p class="wsub" id="wsub">第1遍：照着淡字描红。描完点下面按钮，第2遍不带描红自己写。韩语一个字一个格子，顺序别乱。</p>'
   +'<canvas id="writecanvas"></canvas>'
-  +'<div class="writebtns"><button id="wguide">隐藏描红</button><button id="wclear">清除重写</button>'
-  +'<button id="wspeak">🔊 听读音</button><button class="primary" id="wdone">写完了</button></div></div>';
+  +'<div class="writebtns"><span id="wstep" class="note">第1遍 / 共2遍 · 描红</span><button id="wclear">清除重写</button>'
+  +'<button id="wspeak">🔊 听读音</button><button class="primary" id="wdone">描完了 → 第2遍自己写</button></div></div>';
   document.body.appendChild(wrap);
   var canvas=wrap.querySelector("#writecanvas"),ctx=canvas.getContext("2d");
-  var strokes=[],cur=null,showGuide=true;
+  var strokes=[],cur=null,showGuide=true,writeRound=1;
   var cols=Math.min(chars.length,3),rows=Math.ceil(chars.length/cols);
   function layout(){
     var w=canvas.clientWidth||320,cell=w/cols,h=cell*rows;
@@ -3464,9 +3491,19 @@ function openWrite(text,audioFile,audioText){
   function end(){cur=null;}
   canvas.addEventListener("pointerup",end);canvas.addEventListener("pointercancel",end);
   wrap.querySelector("#wclear").onclick=function(){strokes=[];draw();};
-  wrap.querySelector("#wguide").onclick=function(){showGuide=!showGuide;this.textContent=showGuide?"隐藏描红":"显示描红";draw();};
+  /* 两遍固定流程，不再手动开关描红 */
   wrap.querySelector("#wspeak").onclick=function(){playFile(audioFile||null,audioText||text,null);};
-  wrap.querySelector("#wdone").onclick=function(){wrap.remove();};
+  wrap.querySelector("#wdone").onclick=function(){
+    if(writeRound===1){
+      writeRound=2;showGuide=false;strokes=[];
+      wrap.querySelector("#wtitle").textContent="手写练习 · "+text+"（第2遍 · 自己写）";
+      wrap.querySelector("#wsub").textContent="第2遍：不带描红，凭记忆自己写一遍。写完点「写完了」。";
+      wrap.querySelector("#wstep").textContent="第2遍 / 共2遍 · 不带描红";
+      this.textContent="写完了";
+      draw();return;
+    }
+    wrap.remove();
+  };
   wrap.addEventListener("click",function(e){if(e.target===wrap)wrap.remove();});
   layout();
 }
@@ -3844,7 +3881,7 @@ function bgmBtnSync(){
 function bgmEnsureAudio(){
   if(bgmAudio)return bgmAudio;
   bgmAudio=document.createElement("audio");
-  bgmAudio.loop=true;bgmAudio.preload="auto";bgmAudio.volume=.45;
+  bgmAudio.loop=true;bgmAudio.preload="auto";bgmAudio.volume=.75;
   bgmAudio.setAttribute("playsinline","");
   bgmAudio.addEventListener("error",function(){
     if(!bgmTriedFallback){bgmTriedFallback=true;bgmAudio.src=BGM_FALLBACK;if(bgmOn&&!bgmDucked)bgmAudio.play().catch(function(){});}
