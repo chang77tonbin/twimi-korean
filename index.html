@@ -806,6 +806,7 @@ button.loading{opacity:.55}
 .lyrbtns{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
 .lyrbtns button{border:0;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;background:var(--soft);color:inherit;box-shadow:none;min-height:38px}
 .lyrbtns button.dark{background:#33302a;color:#ffdf6b}
+.lyrbtns button.playing,.lyricbtns button.playing{background:#33302a!important;color:#ffdf6b!important}
 .lyrteach .scoreresult{margin-top:11px}
 /* 原唱在本页播放（不跳B站）+ 跟读按钮深底白字，显眼 */
 .lyrorigrow{margin-top:10px}
@@ -1044,34 +1045,55 @@ var ttsVoice=null;
 function pickVoice(){
   if(ttsVoice)return ttsVoice;
   var vs=speechSynthesis.getVoices()||[],pick=null;
-  for(var i=0;i<vs.length;i++){if(/^ko/i.test(vs[i].lang)&&/yuna|sunhi|injoon|heami/i.test(vs[i].name)){pick=vs[i];break;}}
+  /* 本地语音立刻出声；增强/网络语音第一次用要现下载，是整句延迟的大头 */
+  for(var i=0;i<vs.length;i++){if(/^ko/i.test(vs[i].lang)&&vs[i].localService){pick=vs[i];break;}}
+  if(!pick)for(var i2=0;i2<vs.length;i2++){if(/^ko/i.test(vs[i2].lang)&&/yuna|sunhi|injoon|heami/i.test(vs[i2].name)){pick=vs[i2];break;}}
   if(!pick)for(var j=0;j<vs.length;j++){if(/^ko/i.test(vs[j].lang)){pick=vs[j];break;}}
   if(pick)ttsVoice=pick;
   return pick;
 }
+var ttsPrimed=false;
+function primeTTS(){
+  /* 打开一句歌词时先把合成引擎叫醒（无声），点整句时就不用再等它启动 */
+  if(ttsPrimed||!("speechSynthesis" in window))return;
+  try{
+    if(speechSynthesis.speaking||speechSynthesis.pending)return;
+    ttsPrimed=true;
+    var u=new SpeechSynthesisUtterance("아");
+    u.lang="ko-KR";u.volume=0;u.rate=2;
+    var pick=pickVoice();if(pick)u.voice=pick;
+    u.onerror=function(){ttsPrimed=false;};
+    speechSynthesis.speak(u);
+  }catch(e){ttsPrimed=false;}
+}
 function speakFallback(text,btn,rate){
   if(window.bgmDuck)bgmDuck();
-  stopMark();
   if(!text||!("speechSynthesis" in window))return;
+  ttsPrimed=true;
+  if(btn){stopMark();playingBtn=btn;btn.classList.add("playing");}
   try{
     cancelTTS();
     var u=new SpeechSynthesisUtterance(text);
-    u.lang="ko-KR";u.rate=rate||.85;u.pitch=1;u.onend=function(){if(window.bgmResumeSoon)bgmResumeSoon(900);};
+    u.lang="ko-KR";u.rate=rate||.85;u.pitch=1;
+    u.onend=u.onerror=function(){
+      if(btn&&playingBtn===btn)stopMark();
+      if(window.bgmResumeSoon)bgmResumeSoon(900);
+    };
     var pick=pickVoice();if(pick)u.voice=pick;
     speechSynthesis.speak(u);
-  }catch(e){}
+  }catch(e){if(btn&&playingBtn===btn)stopMark();}
 }
 if("speechSynthesis" in window){try{pickVoice();speechSynthesis.onvoiceschanged=function(){ttsVoice=null;pickVoice();};}catch(e){}}
 function speakSlow(text,btn){
   try{player.pause();}catch(e){}
   if(btn){var old=btn.textContent;btn.textContent="慢速播放中…";
     setTimeout(function(){btn.textContent=old;},Math.max(1800,text.length*260));}
-  speakFallback(text,null,.52);
+  speakFallback(text,btn,.52);
 }
 var songUrlCache={};
 function playSongEntry(text,btn,rate){
   if(window.bgmDuck)bgmDuck();
-  try{if("speechSynthesis" in window)speechSynthesis.cancel();}catch(err){}
+  cancelTTS();
   if(btn){stopMark();playingBtn=btn;btn.classList.add("playing");}
   try{
     var e=SONGAUD[text];
@@ -1118,7 +1140,7 @@ var lineUrlCache={};
 function playLinesSeq(lines,btn,rate){
   if(!lines||!lines.length)return;
   var myToken=++playToken;
-  try{if("speechSynthesis" in window)speechSynthesis.cancel();}catch(e){}
+  cancelTTS();
   if(btn){window.__seqPlaying=false;stopMark();playingBtn=btn;btn.classList.add("playing");btn.classList.add("loading");}
   window.__seqPlaying=true;
   var chunk=chunkForText(lines[0][1]);
@@ -1150,6 +1172,7 @@ function playLinesSeq(lines,btn,rate){
 function fmtClipTime(sec){sec=Math.max(0,Math.floor(sec||0));return Math.floor(sec/60)+":"+("0"+(sec%60)).slice(-2);}
 /* 语音预热：按钮进入视口附近提前顺序拉分片+预解码，第一条预置播放器；省流量/2G跳过后台预热 */
 var warmQ=[],warmBusy=false,warmSeen={};
+function clearWarmQueue(){warmQ.length=0;}
 function warmAllowed(){try{var c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||"")))return false;}catch(e){}return true;}
 function idleRun(fn){if(window.requestIdleCallback)requestIdleCallback(fn,{timeout:600});else setTimeout(fn,30);}
 function queueWarm(chunks,decodeFn,key,front){
@@ -1198,6 +1221,17 @@ function warmBtn(btn,prime){
 var warmObserver=null;
 function scanWarm(){
   try{
+    if(document.querySelector(".songpage")){
+      clearTimeout(window.__songWarmTimer);
+      window.__songWarmTimer=setTimeout(function(){
+        try{
+          if(!warmAllowed())return;
+          var toks=document.querySelectorAll(".lyr[open] [data-speak]");
+          Array.prototype.slice.call(toks,0,12).forEach(function(b){warmBtn(b,false);});
+        }catch(e){}
+      },1000);
+      return;
+    }
     if(typeof match!=="undefined"&&match&&match.tiles)
       match.tiles.slice(0,24).forEach(function(t){warmCard(t.audio,t.audioText||t.text,false);});
     var btns=document.querySelectorAll("[data-play],[data-speak],[data-std-say],[data-slow-say]");
@@ -1227,9 +1261,20 @@ function audioBtnPlay(btn){
   var st=btn.getAttribute("data-speak");
   if(st!=null){if(!playSongLine(st,btn,1))playFile((typeof TOKAUDIO!=="undefined"&&TOKAUDIO[st])||null,st,btn);return;}
   var slow=btn.getAttribute("data-slow-say");
-  if(slow!=null){if(playSongLine(slow,btn,.6))return;if(chunkForText(slow))playFile(null,slow,btn,.65);else speakSlow(slow,btn);return;}
+  if(slow!=null){
+    clearWarmQueue();
+    var slowRec=(typeof SONGAUD!=="undefined"&&SONGAUD[slow])||chunkForText(slow);
+    if(!slowRec){speakSlow(slow,btn);return;}
+    if(playSongLine(slow,btn,.6))return;
+    playFile(null,slow,btn,.65);return;
+  }
   var std=btn.getAttribute("data-std-say");
-  if(std!=null){if(!playSongLine(std,btn,1))playFile(null,std,btn);}
+  if(std!=null){
+    clearWarmQueue();
+    var stdRec=(typeof SONGAUD!=="undefined"&&SONGAUD[std])||chunkForText(std);
+    if(!stdRec){try{player.pause();}catch(e){}speakFallback(std,btn);return;}
+    if(!playSongLine(std,btn,1))playFile(null,std,btn);
+  }
 }
 document.addEventListener("pointerdown",function(e){
   if(e.button!=null&&e.button!==0)return;
@@ -1293,13 +1338,13 @@ document.getElementById("tabs").addEventListener("pointerdown",function(e){
   var b=e.target.closest("[data-tab]");if(!b)return;
   var v=b.getAttribute("data-tab");if(v===view&&!session&&!drill)return;
   _tabPointerAt=Date.now();
-  view=v;session=null;match=null;drill=null;query="";sourceFilter="all";if(view==="riize")loadAudChunk(8);
+  view=v;session=null;match=null;drill=null;query="";sourceFilter="all";
   requestAnimationFrame(function(){render();window.scrollTo(0,0);});
 },{passive:true});
 document.getElementById("tabs").addEventListener("click",function(e){
   if(Date.now()-_tabPointerAt<600)return;
   var b=e.target.closest("[data-tab]");if(!b)return;
-  view=b.getAttribute("data-tab");session=null;match=null;drill=null;query="";sourceFilter="all";if(view==="riize")loadAudChunk(8);render();window.scrollTo(0,0);
+  view=b.getAttribute("data-tab");session=null;match=null;drill=null;query="";sourceFilter="all";render();window.scrollTo(0,0);
 });
 
 var GUARDIANS={
@@ -1915,34 +1960,97 @@ function startReading(song,lineObj,btn){
     if(box)box.innerHTML='<p class="note">这个浏览器听不了跟读（没有语音识别）。用手机自带浏览器打开这一页再试，或者先点「标准发音」听熟了再跟唱。</p>';
     return;
   }
+  /* 先停掉整句/背景音和后台预热，麦克风不用和它们抢，识别启动更快 */
+  clearWarmQueue();
+  try{player.pause();}catch(e){}
+  cancelTTS();
+  if(window.bgmDuck)bgmDuck();
   try{if(recog)recog.abort();}catch(e){}
   recog=new SR();
-  recog.lang="ko-KR";recog.interimResults=false;recog.maxAlternatives=1;
+  var myRecog=recog;
+  recog.lang="ko-KR";recog.interimResults=true;recog.continuous=false;recog.maxAlternatives=3;
   if(btn){btn.disabled=true;btn.textContent="🎙 听你读…读完这一句";}
   if(box)box.innerHTML='<p class="note">正在听，照着这一句读出来…</p>';
+  var done=false;
+  function resetBtn(){if(btn&&btn.isConnected){btn.disabled=false;btn.textContent="🎙 跟读打分";}}
   recog.onresult=function(ev){
-    var heard=ev.results[0][0].transcript;
-    var score=scoreReading(lineObj.line,heard);
-    scoreResult={song:song.title,line:lineObj.line,heard:heard,score:score};window.__lyrScoreScroll=1;
+    if(recog!==myRecog)return;
+    var interim="",finalText="",bestScore=-1;
+    for(var i=ev.resultIndex;i<ev.results.length;i++){
+      var r=ev.results[i];
+      if(r.isFinal){
+        for(var j=0;j<r.length;j++){
+          var sc0=scoreReading(lineObj.line,r[j].transcript);
+          if(sc0>bestScore){bestScore=sc0;finalText=r[j].transcript;}
+        }
+      }else interim+=r[0].transcript;
+    }
+    if(!finalText){
+      /* 边读边出字，不用干等识别全部结束 */
+      if(interim&&box)box.innerHTML='<p class="note">听到了：'+esc(interim)+' …</p>';
+      return;
+    }
+    if(done)return;done=true;
+    var heard=finalText,score=bestScore;
+    scoreResult={song:song.title,line:lineObj.line,heard:heard,score:score};
     markCheckin();
     if(!store.scores)store.scores={};
     var key=song.title+"|"+lineObj.line;
     if(!store.scores[key]||store.scores[key]<score)store.scores[key]=score;
-    save();render();
+    save();
+    resetBtn();
+    if(box&&box.isConnected){
+      /* 就地出分，不整页重画歌词列表 */
+      box.innerHTML='<div class="scoreresult"><div class="scorebig">'+score+'<span>分</span></div>'
+        +'<div><p>你读的：'+esc(heard)+'</p><p class="note">'
+        +(score>=90?"读得非常准，几乎和标准发音一样了。":score>=80?"读得很准，再顺一遍连音就完美了。":score>=60?"大方向对了，点每个词听一遍，再跟读一次。":"先点「慢速」听熟，一个词一个词跟，再读整句。")
+        +'</p></div></div>';
+    }else{
+      window.__lyrScoreScroll=1;render();
+    }
+    if(window.bgmResumeSoon)bgmResumeSoon(900);
     if(score>=80)celebrate(true,"riize",false,"★ 跟读 "+score+" 分!");
   };
   recog.onerror=function(ev){
-    if(btn){btn.disabled=false;btn.textContent="🎙 跟读打分";}
-    if(box)box.innerHTML='<p class="note">没听清（'+esc(ev.error||"出错了")+'）。检查麦克风权限，靠近一点再读一次。</p>';
+    if(recog!==myRecog||done)return;
+    resetBtn();
+    if(box&&ev.error!=="aborted")box.innerHTML='<p class="note">没听清（'+esc(ev.error||"出错了")+'）。检查麦克风权限，靠近一点再读一次。</p>';
+    if(window.bgmResumeSoon)bgmResumeSoon(900);
   };
   recog.onend=function(){
-    if(btn&&btn.isConnected){btn.disabled=false;btn.textContent="🎙 跟读打分";}
+    if(recog!==myRecog)return;
+    resetBtn();
+    if(window.bgmResumeSoon)bgmResumeSoon(900);
   };
   try{recog.start();}catch(e){
     if(box)box.innerHTML='<p class="note">录音没启动，再点一次试试。</p>';
-    if(btn){btn.disabled=false;btn.textContent="🎙 跟读打分";}
+    resetBtn();
+    if(window.bgmResumeSoon)bgmResumeSoon(900);
   }
 }
+/* 跟读按下就开始录，不等手指抬起后的 click */
+var lastReadPointer={btn:null,time:0};
+function suppressReadClick(target){
+  try{
+    var b=target&&target.closest?target.closest("[data-lyr-read],[data-clip-read],[data-read-score]"):null;
+    return !!(b&&b===lastReadPointer.btn&&Date.now()-lastReadPointer.time<1500);
+  }catch(e){return false;}
+}
+document.addEventListener("pointerdown",function(e){
+  if(e.button!=null&&e.button!==0)return;
+  var b=e.target.closest?e.target.closest("[data-lyr-read],[data-clip-read],[data-read-score]"):null;
+  if(!b||b.disabled)return;
+  lastReadPointer={btn:b,time:Date.now()};
+  if(b.hasAttribute("data-lyr-read")){
+    startReading({title:b.getAttribute("data-lyr-title")},{line:b.getAttribute("data-lyr-read")},b);
+  }else if(b.hasAttribute("data-clip-read")&&interestTab){
+    var cdeck=interestDeck(interestTab)[interestIdx];
+    startReading({title:cdeck?cdeck.group:""},{line:b.getAttribute("data-clip-read")},b);
+  }else if(b.hasAttribute("data-read-score")&&interestTab){
+    var dit=interestDeck(interestTab)[+b.getAttribute("data-read-score")];
+    if(dit)startReading({title:dit.group},dit,b);
+  }
+},{passive:true});
 /* 兴趣练习视频：B站嵌入。动画=啵乐乐动画片正片（中韩双语集/韩语原声集，不用歌曲和教学合集；第二季合集跳过片头曲那一P，直接进正片集）；韩剧=五部剧各自的原片片段；生活场景句轮播对应模块的原片 */
 var INTEREST_VIDEOS={
   anime:[
@@ -3544,6 +3652,7 @@ function render(){
 document.getElementById("app").addEventListener("click",function(e){
   var t=e.target;
   if(suppressAudioClick(t))return;
+  if(suppressReadClick(t))return;
   if(t.closest("[data-save-export]")){exportSaveCode();return;}
   if(t.closest("[data-save-download]")){downloadSave();return;}
   if(t.closest("[data-save-import]")){var sta=document.getElementById("savecode");armOrApplySave(sta?sta.value:"");return;}
@@ -3590,7 +3699,7 @@ document.getElementById("app").addEventListener("click",function(e){
   var yon=t.closest("[data-yonsei]");
   if(yon){var yp=document.getElementById("yonseiplayer");if(yp){yp.innerHTML='<iframe src="https://player.bilibili.com/player.html?bvid=BV1UL411v7GT&page='+yon.getAttribute("data-yonsei")+'&high_quality=1&autoplay=1&danmaku=0" allowfullscreen scrolling="no" frameborder="0" title="延世四十音真人老师带读"></iframe>';yp.scrollIntoView({behavior:"smooth",block:"center"});}return;}
   var itab=t.closest("[data-interest-tab]");
-  if(itab){loadAudChunk(8);interestTab=itab.getAttribute("data-interest-tab");interestIdx=(store.pos&&store.pos["interest-"+interestTab])||0;scoreResult=null;render();window.scrollTo(0,0);return;}
+  if(itab){interestTab=itab.getAttribute("data-interest-tab");interestIdx=(store.pos&&store.pos["interest-"+interestTab])||0;scoreResult=null;render();window.scrollTo(0,0);return;}
   if(t.closest("[data-interest-home]")){interestTab=null;scoreResult=null;render();window.scrollTo(0,0);return;}
   if(t.closest("[data-interest-next]")){interestGo(interestIdx+1);return;}
   if(t.closest("[data-interest-prev]")){if(interestIdx>0)interestGo(interestIdx-1);return;}
@@ -4160,7 +4269,12 @@ document.addEventListener("toggle",function(e){
   });
   var teach=d.querySelector(".lyrteach");
   if(teach&&!teach.innerHTML)teach.innerHTML=lyricTeachHTML(song,l);
+  primeTTS();scanWarm();
 },true);
+document.addEventListener("pointerdown",function(e){
+  var s=e.target.closest?e.target.closest(".lyr summary,[data-interest-tab]"):null;
+  if(s)primeTTS();
+},{passive:true});
 function lyrVideoHTML(bvid,t,title){
   return '<iframe src="https://player.bilibili.com/player.html?bvid='+encodeURIComponent(bvid)
     +'&page=1&high_quality=1&autoplay=1&danmaku=0&t='+Math.max(0,Math.floor(t||0))
@@ -4240,6 +4354,7 @@ document.addEventListener("click",function(e){
     return;
   }
   var read=e.target.closest&&e.target.closest("[data-lyr-read]");
+  if(read&&suppressReadClick(e.target))return;
   if(read){
     startReading({title:read.getAttribute("data-lyr-title")},{line:read.getAttribute("data-lyr-read")},read);
     return;
