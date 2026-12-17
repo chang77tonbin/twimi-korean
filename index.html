@@ -8,7 +8,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" id="themecolor" content="#dff1fb">
+<meta name="theme-color" id="themecolor" content="#dff3fd">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Twimi 한국어">
 <meta name="application-name" content="Twimi 한국어">
@@ -238,14 +238,14 @@ h2{font-size:19px;margin:20px 0 8px}h3{font-size:15px;margin:16px 0 7px;color:#6
 .writebtns button{flex:1;min-width:96px;padding:13px 8px;border-radius:15px}
 
 /* ===== 七板块配色 · 波点 · Twimi守卫 ===== */
-body{--bg:#dff1fb;--card:#ffffff;--soft:#eef7fd;--accent:#4f9fd0;--accent2:#8ec9ec;--on-accent:#fff;--muted:#5d7d94;--line:#bcdcf2;--ink:#33302a;
+body{--bg:#dff3fd;--card:#ffffff;--soft:#eef8fd;--accent:#2f7fb8;--accent2:#7cc4ee;--on-accent:#fff;--muted:#55778f;--line:#b7dff2;--ink:#33302a;--peach:#ff9d76;--butter:#ffd66b;
 background-color:var(--bg);transition:background-color .45s ease;
-background-image:radial-gradient(circle,rgba(255,255,255,.85) 3.2px,transparent 4px),radial-gradient(circle,rgba(255,255,255,.5) 2px,transparent 2.8px);
-background-size:30px 30px,30px 30px;background-position:0 0,15px 15px;background-attachment:fixed}
-body[data-view="words"]{--bg:#ffe1ec;--card:#fff7fa;--soft:#ffeef4;--accent:#e0527e;--accent2:#ff9ec0;--muted:#96617a;--line:#f6c3d6}
-body[data-view="grammar"]{--bg:#e6f6ff;--card:#fffdf0;--soft:#fff7d6;--accent:#d9a91e;--accent2:#ffcf3f;--on-accent:#33302a;--muted:#7a6a35;--line:#ecd97e}
+background-image:radial-gradient(ellipse 46px 17px at 24px 20px,rgba(255,255,255,.92) 58%,transparent 62%),radial-gradient(ellipse 34px 14px at 52px 26px,rgba(255,255,255,.75) 58%,transparent 62%),radial-gradient(circle,rgba(255,214,107,.85) 2.2px,transparent 3px),radial-gradient(circle,rgba(255,157,118,.55) 1.8px,transparent 2.6px);
+background-size:150px 110px,150px 110px,90px 90px,90px 90px;background-position:0 0,0 0,18px 30px,58px 68px}
+body[data-view="words"]{--bg:#ffe7ee;--card:#fff7fa;--soft:#ffeef4;--accent:#e0527e;--accent2:#ff9ec0;--muted:#96617a;--line:#f6c3d6}
+body[data-view="grammar"]{--bg:#fff3cf;--card:#fffdf0;--soft:#fff7d6;--accent:#c9930a;--accent2:#ffcf3f;--on-accent:#33302a;--muted:#7a6a35;--line:#ecd97e}
 body[data-view="scenes"]{--bg:#ffe6d2;--card:#fffaf4;--soft:#fff1e4;--accent:#dd8438;--accent2:#ffb877;--muted:#96683f;--line:#f2cfab}
-body[data-view="intro"]{--bg:#e5e0f8;--card:#faf8ff;--soft:#efeafd;--accent:#7a6fc0;--accent2:#b3a6e8;--muted:#6d6396;--line:#cdc2ee}
+body[data-view="intro"]{--bg:#e3e9fb;--card:#faf8ff;--soft:#efeafd;--accent:#7a6fc0;--accent2:#b3a6e8;--muted:#6d6396;--line:#cdc2ee}
 body[data-view="match"]{--bg:#ffdbe9;--card:#fff7fa;--soft:#ffeef4;--accent:#d94f70;--accent2:#ff9eb5;--muted:#96617a;--line:#f3b8cb}
 body[data-view="review"]{--bg:#dcf2dc;--card:#f7fff7;--soft:#eaf7ea;--accent:#43965a;--accent2:#8fd09e;--muted:#5c7d62;--line:#b9dfc0}
 .sub,.note,.stat span,.group .gmeta,.wordrow .zh,.decktop .cnt,.decknav .mid,.sessionbar .cnt,.empty,.sheetrow .smeta,.foldhead .fmeta{color:var(--muted)}
@@ -331,10 +331,10 @@ button.primary,.nextb,.bigplay{background:linear-gradient(135deg,var(--accent2),
 @media(prefers-reduced-motion:reduce){.mascots .hm img,.mascots .hm i,.g-angel,.g-shadow,.g-prop,.tnode .doll{animation:none!important}}
 /* ===== 每页边缘与背景统一该页颜色，不露蓝边 ===== */
 html{background:#dff1fb;transition:background-color .45s ease}
-html:has(body[data-view="words"]){background:#ffe1ec}
-html:has(body[data-view="grammar"]){background:#e6f6ff}
+html:has(body[data-view="words"]){background:#ffe7ee}
+html:has(body[data-view="grammar"]){background:#fff3cf}
 html:has(body[data-view="scenes"]){background:#ffe6d2}
-html:has(body[data-view="intro"]){background:#e5e0f8}
+html:has(body[data-view="intro"]){background:#e3e9fb}
 html:has(body[data-view="match"]){background:#ffdbe9}
 html:has(body[data-view="review"]){background:#dcf2dc}
 body{min-height:100dvh}
@@ -814,6 +814,23 @@ button.loading{opacity:.55}
 .lyrvideo iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000;display:block}
 button[data-lyr-read],button[data-read-score],button[data-clip-read]{background:#1565c0!important;color:#fff!important;font-weight:800}
 
+
+/* ===== 40音大卡片：一音一卡，和单词/语法/句子页同一类型 ===== */
+.introacts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.introacts button{border-radius:99px;padding:12px 18px;font-size:15px;font-weight:700}
+.introacts .mnbtn,.introacts .soundvid{font-size:15px;padding:12px 18px}
+.introacts .writeb{background:rgba(255,255,255,.7);border:1.5px dashed var(--accent);box-shadow:none;color:var(--accent)}
+.introchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0 4px}
+.introchips button{min-height:38px;min-width:42px;padding:6px 8px;border-radius:12px;font-size:16px;font-weight:600;background:rgba(255,255,255,.72);box-shadow:none;border:1px solid var(--line)}
+.introchips button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.introex{margin-top:14px;background:rgba(255,255,255,.72);border-radius:16px;padding:11px 14px;font-size:16px;line-height:1.7}
+.introex .lab{font-weight:700;color:var(--accent);font-size:12.5px;display:block}
+/* ===== 点击即时反馈与少重绘 ===== */
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button.pressed,.modcard.pressed,.intmod.pressed{transform:scale(.96)!important;filter:brightness(.96)}
+.wordrow,.group,.lyr,.modcard{content-visibility:auto;contain-intrinsic-size:auto 72px}
+.glass::before{will-change:transform}
+.tabs button{touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -1190,8 +1207,8 @@ function scanWarm(){
     if("IntersectionObserver" in window){
       warmObserver=new IntersectionObserver(function(es){
         es.forEach(function(en){if(en.isIntersecting){warmBtn(en.target,false);if(warmObserver)warmObserver.unobserve(en.target);}});
-      },{rootMargin:"700px 0px"});
-      btns.forEach(function(b){warmObserver.observe(b);});
+      },{rootMargin:"320px 0px"});
+      Array.prototype.slice.call(btns,0,28).forEach(function(b){warmObserver.observe(b);});
     }else{for(var i=1;i<Math.min(btns.length,12);i++)warmBtn(btns[i],false);}
   }catch(e){}
 }
@@ -1251,16 +1268,36 @@ document.addEventListener("pointerdown",function(e){
 
 /* ---------- 视图 ---------- */
 var view="home",stageFilter="all",sourceFilter="all",query="";
+var introIdx=0;
 var openFold={intro:true};
 var session=null,match=null;
 var TABS=[["home","目录"],["intro","40音"],["words","单词"],["grammar","语法"],["scenes","句子"],["match","消消乐"],["riize","兴趣练习"],["review","复习"]];
+var _tabsView=null;
 function renderTabs(){
+  if(_tabsView===view&&document.getElementById("tabs").children.length)return;
+  _tabsView=view;
   document.getElementById("tabs").innerHTML=TABS.map(function(t){
     var dots={home:"#4f9fd0",words:"#e0527e",grammar:"#d9a91e",scenes:"#dd8438",intro:"#7a6fc0",match:"#d94f70",riize:"#e86a4e",review:"#43965a"};
     return '<button class="'+(view===t[0]?"on":"")+'" data-tab="'+t[0]+'"><i class="tabdot" style="background:'+dots[t[0]]+'"></i>'+t[1]+'</button>';
   }).join("");
 }
+document.addEventListener("pointerdown",function(e){
+  var b=e.target.closest?e.target.closest("button,.modcard,.intmod"):null;
+  if(b&&!b.disabled){b.classList.add("pressed");
+    var clear=function(){b.classList.remove("pressed");};
+    b.addEventListener("pointerup",clear,{once:true});b.addEventListener("pointercancel",clear,{once:true});
+    setTimeout(clear,420);}
+},{passive:true});
+var _tabPointerAt=0;
+document.getElementById("tabs").addEventListener("pointerdown",function(e){
+  var b=e.target.closest("[data-tab]");if(!b)return;
+  var v=b.getAttribute("data-tab");if(v===view&&!session&&!drill)return;
+  _tabPointerAt=Date.now();
+  view=v;session=null;match=null;drill=null;query="";sourceFilter="all";if(view==="riize")loadAudChunk(8);
+  requestAnimationFrame(function(){render();window.scrollTo(0,0);});
+},{passive:true});
 document.getElementById("tabs").addEventListener("click",function(e){
+  if(Date.now()-_tabPointerAt<600)return;
   var b=e.target.closest("[data-tab]");if(!b)return;
   view=b.getAttribute("data-tab");session=null;match=null;drill=null;query="";sourceFilter="all";if(view==="riize")loadAudChunk(8);render();window.scrollTo(0,0);
 });
@@ -1673,16 +1710,50 @@ function wordRow(c){
   +'<button data-open="'+c.id+'">学</button></div>';
 }
 function introHTML(){
-  var html=guardianHTML("intro")+'<h2>40音 · 音变</h2><p class="note">我陪你读顺40音，再看音变。</p>';
-  groupsOf(CARDS.filter(function(c){return c.stage==="sounds"||c.stage==="changes";})).forEach(function(g){html+=groupRow(g);});
+  var sounds=CARDS.filter(function(c){return c.stage==="sounds";});
+  if(introIdx<0)introIdx=0;if(introIdx>=sounds.length)introIdx=sounds.length-1;
+  var c=sounds[introIdx];
+  var mn=(typeof SOUND_MNEMONIC!=="undefined")?SOUND_MNEMONIC[c.prompt]:null;
+  var rom=(c.opts&&c.ans!=null)?c.opts[c.ans]:"";
+  var html=guardianHTML("intro")+'<h2>40音 · 音变</h2><p class="note">我陪你一音一卡读顺40音，再看音变。左右滑或点上一个/下一个换音。</p>';
+  html+='<div class="deckwrap"><div class="decktop"><h2>40音大卡片</h2><span class="cnt">'+(introIdx+1)+' / '+sounds.length+' · '+esc(cleanLabel(c.group||""))+'</span></div>'
+    +'<div class="deckprog"><i style="width:'+Math.round((introIdx+1)/sounds.length*100)+'%"></i></div>'
+    +'<div class="bigcard glass" id="introcard">'
+    +'<div class="prompt p1">'+esc(c.prompt)+'</div>'
+    +'<div class="psub">'+esc(rom)+(mn?' · 谐音「'+esc(mn[0])+'」':"")+'</div>'
+    +(mn?'<div class="note" style="margin-top:8px">'+esc(mn[1])+'</div>':"")
+    +'<button class="bigplay" data-play="'+esc(c.audio||"")+'" data-text="'+esc(c.audioText)+'" aria-label="听这个音">▶ 听这个音</button>'
+    +(c.exKo?'<div class="introex"><span class="lab">例词</span><b>'+esc(c.exKo)+'</b>'+(c.exZh?' · '+esc(c.exZh):"")+'</div>':"")
+    +'<div class="introacts">'
+    +'<button class="mnbtn" data-mnemonic="'+c.id+'">谐音记法</button>'
+    +'<button class="soundvid" data-sound-video="'+c.id+'">▶ 养乐多讲这个音</button>'
+    +'<button class="writeb" data-write="'+esc(c.prompt)+'" data-write-audio="'+esc(c.audio||"")+'" data-write-say="'+esc(c.audioText)+'">✎ 手写</button>'
+    +'<button class="primary" data-open="'+c.id+'">学这一音</button>'
+    +'</div></div>'
+    +'<div class="decknav"><button class="prevb" data-intro-prev="1" '+(introIdx<=0?"disabled":"")+'>← 上一个</button>'
+    +'<span class="mid">'+(introIdx+1)+' / '+sounds.length+'</span>'
+    +'<button class="nextb" data-intro-next="1" '+(introIdx>=sounds.length-1?"disabled":"")+'>下一个 →</button></div>'
+    +'<div class="introchips">'+sounds.map(function(x,i){
+        return '<button class="'+(i===introIdx?"on":"")+'" data-intro-jump="'+i+'" aria-label="跳到 '+esc(x.prompt)+'">'+esc(x.prompt)+'</button>';
+      }).join("")+'</div></div>';
+  html+='<h3>音变</h3>';
+  groupsOf(CARDS.filter(function(x){return x.stage==="changes";})).forEach(function(g){html+=groupRow(g);});
   html+='<div class="yonseibox"><h3>《延世韩国语》配套四十音 · 真人老师带读</h3>'
-  +'<p class="note" style="margin:0">真人老师带读，点一集跟读；每个音的 ▶ 是单音录音。</p>'
-  +'<div class="yonseibtns">'
-  +[[2,"松音 ㄱㄷㅂㅅㅈ · 约4分钟"],[3,"紧音 ㄲㄸㅃㅆㅉ · 约3分钟"],[4,"送气音 ㅋㅌㅍㅊㅎ · 约3分钟"],[5,"词首送气规则 · 约5分钟"],[7,"基本元音 ㅏㅓㅗㅜㅡㅣ · 约11分钟"],[8,"Y行元音 ㅑㅕㅛㅠ · 约10分钟"],[9,"W行元音 ㅘㅝㅚㅟ · 约8分钟"],[10,"ㅢ的读法 · 约5分钟"],[11,"收音 · 约24分钟"]].map(function(v){return '<button data-yonsei="'+v[0]+'">▶ '+v[1]+'</button>';}).join("")
-  +'</div><div class="yonseiplayer" id="yonseiplayer"></div></div>';
-  html+='<h3>40音一览 · ▶听音 · 谐音记法 · 养乐多讲这个音</h3>';
-  html+=CARDS.filter(function(c){return c.stage==="sounds";}).map(wordRow).join("");
+    +'<p class="note" style="margin:0">真人老师带读，点一集跟读；大卡片上的 ▶ 是单音录音，养乐多按钮跳到讲这个音的片段。</p>'
+    +'<div class="yonseibtns">'
+    +[[2,"松音 ㄱㄷㅂㅅㅈ · 约4分钟"],[3,"紧音 ㄲㄸㅃㅆㅉ · 约3分钟"],[4,"送气音 ㅋㅌㅍㅊㅎ · 约3分钟"],[5,"词首送气规则 · 约5分钟"],[7,"基本元音 ㅏㅓㅗㅜㅡㅣ · 约11分钟"],[8,"Y行元音 ㅑㅕㅛㅠ · 约10分钟"],[9,"W行元音 ㅘㅝㅚㅟ · 约8分钟"],[10,"ㅢ的读法 · 约5分钟"],[11,"收音 · 约24分钟"]].map(function(v){return '<button data-yonsei="'+v[0]+'">▶ '+v[1]+'</button>';}).join("")
+    +'</div><div class="yonseiplayer" id="yonseiplayer"></div></div>';
   return html;
+}
+function bindIntroSwipe(){
+  var el=document.getElementById("introcard");if(!el)return;
+  var sx=0,sy=0,dx=0,active=false;
+  el.addEventListener("pointerdown",function(e){if(e.target.closest("button"))return;sx=e.clientX;sy=e.clientY;dx=0;active=true;});
+  el.addEventListener("pointermove",function(e){if(!active)return;var mx=e.clientX-sx,my=e.clientY-sy;
+    if(Math.abs(mx)>Math.abs(my)){dx=mx;el.style.transition="none";el.style.transform="translateX("+dx+"px) rotate("+(dx/70)+"deg)";}});
+  function up(){if(!active)return;active=false;el.style.transition="transform .25s ease";el.style.transform="";
+    if(dx<=-64){introIdx++;render();}else if(dx>=64&&introIdx>0){introIdx--;render();}dx=0;}
+  el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
 }
 function tomorrowCount(){
   var end=new Date();end.setDate(end.getDate()+1);end.setHours(23,59,59,999);
@@ -1886,16 +1957,7 @@ var INTEREST_VIDEOS={
   ]
 };
 function interestGroupVideo(tab,title,gi){
-  if(tab==="anime"){
-    if(title.indexOf("뽀로로")>=0)return INTEREST_VIDEOS.anime[0];
-    return null;
-  }
-  if(tab==="drama"){
-    if(title.indexOf("하이킥")>=0)return INTEREST_VIDEOS.drama[0];
-    if(title.indexOf("의사생활")>=0)return INTEREST_VIDEOS.drama[1];
-    if(title.indexOf("1988")>=0)return INTEREST_VIDEOS.drama[2];
-    return null;
-  }
+  /* 情景练习稿不配无关视频；只有逐句和字幕核对一致的片段才带视频（见 SHORT_CLIPS 啵乐乐） */
   return null;
 }
 var interestDeckCache={};
@@ -1915,7 +1977,6 @@ function clipHTML(clip,allLines,group){
   var lines=(allLines&&allLines.length)?allLines:clip.lines;
   var words=clip.words||((typeof CLIP_WORDS!=="undefined"&&CLIP_WORDS[clip.key])||[]);
   var html='<div class="clipsec">'
-  +'<div class="clipsteps"><span><b>1</b> 阅读理解 · 全部台词（点 ▶ 时间，视频跳到这一句）</span><span><b>2</b> 重点记忆 · 单词语法</span><span><b>3</b> 逐句跟练</span></div>'
   +'<div class="clipstep"><h4><span class="n">1</span>阅读理解'
   +'<button class="clipzhtoggle" data-clip-zh="1">'+(clipZhOff?"显示翻译":"隐藏翻译自测")+'</button></h4><div class="readpass">';
   lines.forEach(function(l,i){
@@ -1996,152 +2057,152 @@ lines:[["콩순이 小逗妮","엄마, 나 놀러 가도 돼요?","妈妈，我�
 grammar:[["-아/어도 돼요?","可以…吗：놀러 가도 돼요? 可以去玩吗？"],["-자","一起做吧：같이 놀자 一起玩吧。"],["-아/어 줘","请为我做：기다려 줘 等我一下。"]],
 words:[["숙제","作业","숙제 다 했어?"],["공원","公园","공원에서 자전거 타자"],["자전거","自行车","나 자전거 잘 타"],["빠르다","快","와, 진짜 빠르다!"],["재미있다","有趣","오늘 정말 재미있었어"]],
 scene:"约朋友玩套：같이 놀자 一起玩吧；내일 또 같이 놀자 明天再一起玩吧。"},
-{"tab": "drama", "group": "01 · 거침없이 하이킥 搞笑一家人 TOPIK2 · 호박고구마", "title": "文姬的红薯南瓜", "bvid": "BV1ob411b79R", "vlabel": "《搞笑一家人》原片片段 · 约1分12秒", "start": 0,
+{"tab": "drama", "group": "01 · 거침없이 하이킥 搞笑一家人 TOPIK2 · 호박고구마", "title": "文姬的红薯南瓜", "bvid": "", "vlabel": "", "start": 0,
 lines:[["문희 文姬", "아이고, 목이 막혀 죽겠네. 물 좀 줘라.", "哎哟，嗓子堵得要命，给我点水。"], ["순재 顺才", "호박고구마를 그렇게 급하게 먹으니까 그렇지.", "南瓜红薯吃那么急，当然会这样。"], ["문희 文姬", "호박고구마! 호박고구마!", "红薯南瓜！红薯南瓜！"], ["해미 海美", "어머니, 천천히 드세요. 여기 물이요.", "妈，慢点吃，水在这儿。"], ["문희 文姬", "이게 호박이야, 고구마야?", "这是南瓜，还是红薯？"], ["준하 俊河", "호박고구마예요, 어머니.", "是南瓜红薯，妈。"], ["문희 文姬", "그러니까 호박이냐고, 고구마냐고!", "所以我问是南瓜还是红薯！"], ["순재 顺才", "호박처럼 생긴 고구마라니까.", "都说了是长得像南瓜的红薯。"], ["문희 文姬", "아이고 답답해. 호박고구마!", "哎哟，急死我了。红薯南瓜！"], ["민호 敏浩", "할머니, 물 먼저 드세요.", "奶奶，先喝水吧。"], ["문희 文姬", "그래, 그래. 이제 좀 살겠네.", "好，好。现在总算活过来了。"]],
 grammar:[["-아/어 죽겠네", "…得要命：목이 막혀 죽겠네 嗓子堵得要命。夸张抱怨时常用。"], ["천천히 드세요", "请慢点吃：드세요 是 먹다 的敬语，对长辈要用。"], ["-냐고", "追问：호박이냐고, 고구마냐고 是南瓜还是红薯啊。"]],
 words:[["호박", "南瓜", "이게 호박이야, 고구마야?"], ["고구마", "红薯", "호박고구마예요"], ["목이 막히다", "嗓子堵住", "목이 막혀 죽겠네"], ["천천히", "慢慢地", "천천히 드세요"], ["답답하다", "憋闷、着急", "아이고 답답해"]],
 scene:"吃东西噎着时套：목이 막혀요, 물 좀 주세요 嗓子堵住了，请给我点水；劝人慢点吃说 천천히 드세요。"},
-{"tab": "drama", "group": "02 · 거침없이 하이킥 搞笑一家人 TOPIK2 · 전화", "title": "申智半夜打电话", "bvid": "BV1ct411m78G", "vlabel": "《搞笑一家人》原片片段 · 约1分18秒", "start": 0,
+{"tab": "drama", "group": "02 · 거침없이 하이킥 搞笑一家人 TOPIK2 · 전화", "title": "申智半夜打电话", "bvid": "", "vlabel": "", "start": 0,
 lines:[["신지 申智", "여보세요? 민용아, 자니?", "喂？民勇，你睡了吗？"], ["민용 民勇", "이 시간에 무슨 일이야?", "这个时间有什么事？"], ["신지 申智", "변기가 막혔어. 빨리 좀 와 줘.", "马桶堵了，快过来一下。"], ["민용 民勇", "지금 새벽 두 시야. 내일 가면 안 돼?", "现在凌晨两点，明天去不行吗？"], ["신지 申智", "안 돼, 지금 당장 와야 돼.", "不行，现在马上就得来。"], ["민용 民勇", "하아, 알았어. 금방 갈게.", "唉，知道了，我马上过去。"], ["신지 申智", "고마워. 올 때 뚫어뻥도 가져와.", "谢谢，来的时候把皮搋子也带来。"], ["민용 民勇", "너는 꼭 이런 일로만 전화하더라.", "你总为这种事打电话。"], ["신지 申智", "미안해. 대신 밥 사 줄게.", "对不起，回头请你吃饭。"], ["민용 民勇", "됐어. 문 열어 놔, 도착하면 전화할게.", "算了，把门开着，到了我打电话。"]],
 grammar:[["무슨 일이야?", "有什么事？半夜接到电话先这样问。"], ["-아/어 줘", "请为我做：와 줘 过来一下；가져와 带来。"], ["-으면 안 돼?", "…不行吗：내일 가면 안 돼? 明天去不行吗？"]],
 words:[["변기", "马桶", "변기가 막혔어"], ["막히다", "堵住", "변기가 막혔어"], ["새벽", "凌晨", "지금 새벽 두 시야"], ["금방", "马上", "금방 갈게"], ["대신", "作为回报", "대신 밥 사 줄게"]],
 scene:"半夜求助套：지금 당장 와야 돼 现在马上得来；答应人说 금방 갈게 我马上过去。"},
-{"tab": "drama", "group": "03 · 거침없이 하이킥 搞笑一家人 TOPIK2 · 냉면", "title": "文姬吃四碗冷面", "bvid": "BV1jY4y1s7e8", "vlabel": "《搞笑一家人》原片片段 · 约1分48秒", "start": 0,
+{"tab": "drama", "group": "03 · 거침없이 하이킥 搞笑一家人 TOPIK2 · 냉면", "title": "文姬吃四碗冷面", "bvid": "", "vlabel": "", "start": 0,
 lines:[["문희 文姬", "요즘 입맛이 없어서 큰일이야.", "最近没胃口，真是愁人。"], ["해미 海美", "어머니, 그래도 뭐 좀 드셔야죠.", "妈，那也得吃点什么呀。"], ["문희 文姬", "냉면이나 한 그릇 먹을까?", "要不吃一碗冷面？"], ["순재 顺才", "입맛 없다면서 냉면은 잘 먹네.", "说没胃口，冷面倒吃得挺香。"], ["문희 文姬", "한 그릇 더 줘라. 국물이 시원하네.", "再来一碗，汤真爽口。"], ["준하 俊河", "어머니, 벌써 두 그릇째예요.", "妈，这已经是第二碗了。"], ["문희 文姬", "세 그릇째는 비빔냉면으로 줘.", "第三碗给我拌冷面。"], ["민호 敏浩", "할머니, 정말 입맛이 없으세요?", "奶奶，您真的没胃口吗？"], ["문희 文姬", "네 그릇 먹고 나니까 이제 좀 살 것 같아.", "吃了四碗，现在感觉活过来了。"], ["순재 顺才", "입맛 없는 사람이 네 그릇을 먹어?", "没胃口的人能吃四碗？"], ["문희 文姬", "원래 아플 때일수록 잘 먹어야 돼.", "越是生病越要好好吃。"]],
 grammar:[["입맛이 없어서", "因为没胃口：-아서/어서 表原因。"], ["-이나", "要不就…：냉면이나 먹을까 要不吃冷面吧。"], ["-째", "第…个：두 그릇째 第二碗，세 그릇째 第三碗。"]],
 words:[["입맛", "胃口", "입맛이 없어서 큰일이야"], ["냉면", "冷面", "냉면이나 한 그릇 먹을까"], ["그릇", "碗", "한 그릇 더 줘라"], ["시원하다", "爽口、凉爽", "국물이 시원하네"], ["벌써", "已经", "벌써 두 그릇째예요"]],
 scene:"点餐加菜套：한 그릇 더 주세요 再来一碗；没胃口说 입맛이 없어요。"},
-{"tab": "drama", "group": "04 · 거침없이 하이킥 搞笑一家人 TOPIK2 · 트램펄린", "title": "顺才玩蹦床", "bvid": "BV1si4y1c7Ma", "vlabel": "《搞笑一家人》原片片段 · 约1分53秒", "start": 0,
+{"tab": "drama", "group": "04 · 거침없이 하이킥 搞笑一家人 TOPIK2 · 트램펄린", "title": "顺才玩蹦床", "bvid": "", "vlabel": "", "start": 0,
 lines:[["순재 顺才", "이게 뭐야? 왜 이렇게 푹신해?", "这是什么？怎么这么软？"], ["윤호 允浩", "할아버지, 그거 트램펄린이에요. 뛰어 보세요.", "爷爷，那是蹦床，您跳跳看。"], ["순재 顺才", "내 나이에 무슨 트램펄린이야.", "我这把年纪玩什么蹦床。"], ["민호 敏浩", "한 번만 해 보세요. 재미있어요.", "就试一次，很好玩的。"], ["순재 顺才", "어어, 몸이 붕 뜨네!", "哦哦，身体飘起来了！"], ["문희 文姬", "영감, 조심해요. 넘어지면 큰일 나요.", "老头子，小心点，摔了可不得了。"], ["순재 顺才", "괜찮아, 괜찮아. 옛날 생각나네.", "没事没事，想起从前了。"], ["윤호 允浩", "할아버지, 저보다 잘 뛰시는데요?", "爷爷，您跳得比我还好？"], ["순재 顺才", "이거 운동도 되고 기분도 좋네.", "这个既能运动，心情也好。"], ["문희 文姬", "이제 그만 내려와요. 밥 먹어야죠.", "快下来吧，该吃饭了。"], ["순재 顺才", "조금만 더 하고 갈게.", "再玩一会儿就去。"]],
 grammar:[["-아/어 보세요", "试试看：뛰어 보세요 跳跳看；해 보세요 试一次。"], ["넘어지면 큰일 나요", "摔了就出大事：-으면 表如果。"], ["-보다 잘", "比…好：저보다 잘 뛰시네요 跳得比我好。"]],
 words:[["푹신하다", "松软", "왜 이렇게 푹신해"], ["조심하다", "小心", "조심해요"], ["넘어지다", "摔倒", "넘어지면 큰일 나요"], ["운동", "运动", "운동도 되고"], ["조금만 더", "再一会儿", "조금만 더 하고 갈게"]],
 scene:"劝长辈小心套：조심하세요, 넘어지면 큰일 나요 请小心，摔了不得了。"},
-{"tab": "drama", "group": "05 · 거침없이 하이킥 搞笑一家人 TOPIK2 · 다락방", "title": "男人们被关阁楼", "bvid": "BV1GUDdYLEVa", "vlabel": "《搞笑一家人》只看 0:00–1:30 这一段 · 原片约2分1秒", "start": 0, "seg": 90,
+{"tab": "drama", "group": "05 · 거침없이 하이킥 搞笑一家人 TOPIK2 · 다락방", "title": "男人们被关阁楼", "bvid": "", "vlabel": "", "start": 0,
 lines:[["순재 顺才", "오늘은 아무도 밥 먹을 생각 하지 마!", "今天谁都别想吃饭！"], ["준하 俊河", "아버지, 저희가 뭘 잘못했는데요?", "爸，我们做错什么了？"], ["순재 顺才", "다락방에 올라가서 반성해!", "上阁楼去反省！"], ["민용 民勇", "아버지, 너무하신 거 아니에요?", "爸，您是不是太过分了？"], ["순재 顺才", "시끄러워. 내가 내려오라고 할 때까지 거기 있어.", "吵死了，我让你们下来之前就待在那儿。"], ["윤호 允浩", "형, 배고파 죽겠어.", "哥，我饿得要命。"], ["민호 敏浩", "조용히 해. 할아버지 들으시겠어.", "小声点，爷爷会听见的。"], ["문희 文姬", "영감, 애들이 배고프다잖아요. 이제 용서해요.", "老头子，孩子们说饿了，原谅他们吧。"], ["순재 顺才", "한 시간만 더 있어 봐.", "再待一个小时看看。"], ["준하 俊河", "아버지, 정말 죄송합니다. 다시는 안 그럴게요.", "爸，真的对不起，再也不那样了。"], ["순재 顺才", "알았으면 내려와서 밥 먹어.", "知道错了就下来吃饭。"]],
 grammar:[["-지 마", "不要做：밥 먹을 생각 하지 마 别想吃饭。"], ["-을 때까지", "直到…为止：내려오라고 할 때까지 直到我让下来。"], ["다시는 안 -을게요", "再也不…了：다시는 안 그럴게요 再也不那样了。"]],
 words:[["다락방", "阁楼", "다락방에 올라가서 반성해"], ["반성하다", "反省", "올라가서 반성해"], ["배고프다", "饿", "배고파 죽겠어"], ["용서하다", "原谅", "이제 용서해요"], ["죄송합니다", "对不起（敬语）", "정말 죄송합니다"]],
 scene:"道歉套：정말 죄송합니다, 다시는 안 그럴게요 真的对不起，再也不那样了。"},
-{"tab": "drama", "group": "06 · 거침없이 하이킥 搞笑一家人 TOPIK2 · 형제", "title": "允浩敏浩兄弟", "bvid": "BV1ds411476j", "vlabel": "《搞笑一家人》允浩敏浩兄弟cut只看 0:00–1:30 · 中韩双语", "start": 0, "seg": 90,
+{"tab": "drama", "group": "06 · 거침없이 하이킥 搞笑一家人 TOPIK2 · 형제", "title": "允浩敏浩兄弟", "bvid": "", "vlabel": "", "start": 0,
 lines:[["윤호 允浩", "형, 나 용돈 좀 빌려줘.", "哥，借我点零花钱。"], ["민호 敏浩", "지난번 빌린 것도 아직 안 갚았잖아.", "上次借的还没还呢。"], ["윤호 允浩", "이번엔 꼭 갚을게. 약속해.", "这次一定还，我保证。"], ["민호 敏浩", "너 그 말 벌써 세 번째야.", "你这话已经说第三次了。"], ["윤호 允浩", "형밖에 없어. 제발.", "我只有你了，求你了。"], ["민호 敏浩", "얼마나 필요한데?", "需要多少？"], ["윤호 允浩", "만 원만. 친구들이랑 떡볶이 먹기로 했어.", "就一万块，和朋友约好去吃炒年糕。"], ["민호 敏浩", "대신 이번 주말에 내 방 청소해 줘.", "作为交换，这周末帮我打扫房间。"], ["윤호 允浩", "알았어, 알았어. 형 최고!", "知道了知道了，哥最好了！"], ["민호 敏浩", "약속 어기면 다음엔 진짜 없어.", "要是失约，下次真没有了。"], ["윤호 允浩", "걱정 마. 이번엔 진짜야.", "放心，这次是真的。"]],
 grammar:[["-아/어 줘", "请为我做：빌려줘 借给我；청소해 줘 帮我打扫。"], ["-기로 했어", "约好做：떡볶이 먹기로 했어 约好去吃炒年糕。"], ["-으면", "如果：약속 어기면 如果失约。"]],
 words:[["용돈", "零花钱", "용돈 좀 빌려줘"], ["갚다", "偿还", "아직 안 갚았잖아"], ["약속하다", "约定、保证", "꼭 갚을게, 약속해"], ["제발", "求你了", "형밖에 없어, 제발"], ["떡볶이", "炒年糕", "떡볶이 먹기로 했어"]],
 scene:"借钱套：용돈 좀 빌려줘, 꼭 갚을게 借我点钱，一定还你。"},
-{"tab": "drama", "group": "07 · 슬기로운 의사생활 机智医生生活 TOPIK3-4 · 라면", "title": "好朋友一起吃拉面", "bvid": "BV1hwGz6tEuT", "vlabel": "《机智医生生活》原片片段 · 约53秒", "start": 0,
+{"tab": "drama", "group": "07 · 슬기로운 의사생활 机智医生生活 TOPIK3-4 · 라면", "title": "好朋友一起吃拉面", "bvid": "", "vlabel": "", "start": 0,
 lines:[["익준 翼俊", "너희 열까지 세고 먹어, 알았지?", "你们数到十再吃，知道了？"], ["친구 朋友", "잘했어, 조련사.", "做得好，驯兽师。"], ["정원 政源", "야, 너희 집인데 왜 내가 라면을 끓여?", "喂，在你家为什么是我煮拉面？"], ["익준 翼俊", "네가 끓인다고 했잖아.", "不是你说要煮的吗。"], ["정원 政源", "내가?", "是我吗？"], ["익준 翼俊", "너희한테 할 말이 있어.", "我有话跟你们说。"], ["송화 颂华", "먹보들이 깜짝 놀라겠네.", "吃货们要吓一跳了。"], ["준완 俊完", "뭔데, 빨리 말해 봐.", "什么事，快说说看。"], ["익준 翼俊", "일단 먹고 말하자. 라면 불겠다.", "先吃再说，面要坨了。"], ["석형 硕亨", "그래, 다 먹고 천천히 얘기해.", "对，吃完慢慢说。"]],
 grammar:[["-고 먹어", "…完再吃：열까지 세고 먹어 数到十再吃。"], ["-잖아", "不是…吗：네가 끓인다고 했잖아 不是你说要煮的吗。"], ["-겠다", "要…了：라면 불겠다 面要坨了。"]],
 words:[["라면", "拉面", "왜 내가 라면을 끓여"], ["끓이다", "煮", "네가 끓인다고 했잖아"], ["세다", "数", "열까지 세고 먹어"], ["할 말", "要说的话", "할 말이 있어"], ["깜짝 놀라다", "吓一跳", "깜짝 놀라겠네"]],
 scene:"朋友聚餐套：할 말이 있어 我有话说；일단 먹고 말하자 先吃再说。"},
-{"tab": "drama", "group": "08 · 슬기로운 의사생활 机智医生生活 TOPIK3-4 · 엘리베이터", "title": "随时提问的教授", "bvid": "BV1DG411B7hx", "vlabel": "《机智医生生活》原片片段 · 约59秒", "start": 0,
+{"tab": "drama", "group": "08 · 슬기로운 의사생활 机智医生生活 TOPIK3-4 · 엘리베이터", "title": "随时提问的教授", "bvid": "", "vlabel": "", "start": 0,
 lines:[["준완 俊完", "그런데 홍도야, 너 지금 눈 뜨고 있는 거야?", "话说弘道，你现在睁着眼睛吗？"], ["홍도 弘道", "안녕하세요.", "您好。"], ["준완 俊完", "환자 상담, 너는?", "患者咨询，你呢？"], ["홍도 弘道", "자러 가요.", "去睡觉。"], ["준완 俊完", "요즘 소아외과에 있어?", "最近在小儿外科吗？"], ["홍도 弘道", "네, 아까 수술을 도왔어요.", "是的，刚才协助了手术。"], ["준완 俊完", "병 두 개랑 병 세 개의 차이는 뭐야?", "两个瓶子和三个瓶子的区别是什么？"], ["홍도 弘道", "힌트 좀 주시겠어요?", "能给点提示吗？"], ["준완 俊完", "힌트는 없어. 내일까지 알아 와.", "没有提示，明天之前查出来。"], ["홍도 弘道", "네, 교수님. 꼭 알아 오겠습니다.", "好的教授，一定查出来。"]],
 grammar:[["-고 있는 거야?", "正在…吗：눈 뜨고 있는 거야 睁着眼睛吗。"], ["-러 가요", "去做：자러 가요 去睡觉。"], ["-아/어 오다", "去…回来：알아 와 查出来（去弄明白再回来）。"]],
 words:[["환자", "患者", "환자 상담"], ["상담", "咨询", "환자 상담"], ["수술", "手术", "수술을 도왔어요"], ["차이", "区别", "차이는 뭐야"], ["힌트", "提示", "힌트 좀 주시겠어요"]],
 scene:"被提问难住套：힌트 좀 주세요 请给点提示；차이는 뭐예요 区别是什么。"},
-{"tab": "drama", "group": "09 · 슬기로운 의사생활 机智医生生活 TOPIK3-4 · 생일", "title": "硕亨过生日", "bvid": "BV1ZV411r7mP", "vlabel": "《机智医生生活》原片片段 · 约1分24秒", "start": 0,
+{"tab": "drama", "group": "09 · 슬기로운 의사생활 机智医生生活 TOPIK3-4 · 생일", "title": "硕亨过生日", "bvid": "", "vlabel": "", "start": 0,
 lines:[["간호사 护士", "교수님, 지금 바로 치료실로 와 주세요.", "教授，请马上到治疗室来。"], ["석형 硕亨", "알았어요.", "知道了。"], ["모두 大家", "교수님, 생일 축하해요! 서프라이즈!", "教授，生日快乐！惊喜！"], ["모두 大家", "생일 축하합니다, 사랑하는 양 교수님.", "祝你生日快乐，亲爱的杨教授。"], ["석형 硕亨", "이게 다 뭐예요? 고마워요, 정말.", "这都是什么呀？真的谢谢。"], ["민하 敏河", "교수님, 케이크 촛불부터 끄세요.", "教授，先吹蛋糕蜡烛吧。"], ["석형 硕亨", "소원 빌고 끌게요.", "许个愿再吹。"], ["익준 翼俊", "소원은 뭔데? 말하면 안 이뤄진대.", "愿望是什么？说出来就不灵了。"], ["석형 硕亨", "우리 환자들 다 건강했으면 좋겠어요.", "希望我们的患者都健康。"], ["모두 大家", "역시 양 교수님! 박수!", "不愧是杨教授！鼓掌！"]],
 grammar:[["-아/어 주세요", "请…：와 주세요 请过来。"], ["-부터", "先：촛불부터 끄세요 先吹蜡烛。"], ["-았/었으면 좋겠다", "希望…：건강했으면 좋겠어요 希望健康。"]],
 words:[["생일", "生日", "생일 축하해요"], ["치료실", "治疗室", "치료실로 와 주세요"], ["촛불", "蜡烛（火苗）", "촛불부터 끄세요"], ["소원", "愿望", "소원 빌고 끌게요"], ["건강하다", "健康", "다 건강했으면 좋겠어요"]],
 scene:"生日套：생일 축하해요 生日快乐；许愿说 소원 빌었어요 我许愿了。"},
-{"tab": "drama", "group": "10 · 슬기로운 의사생활 机智医生生活 TOPIK3-4 · 산모", "title": "小姐姐吓着硕亨", "bvid": "BV1Ka4y1t7Be", "vlabel": "《机智医生生活》原片片段 · 约1分28秒", "start": 0,
+{"tab": "drama", "group": "10 · 슬기로운 의사생활 机智医生生活 TOPIK3-4 · 산모", "title": "小姐姐吓着硕亨", "bvid": "", "vlabel": "", "start": 0,
 lines:[["산모 产妇", "교수님, 저 너무 무서워요.", "教授，我好害怕。"], ["석형 硕亨", "괜찮아요. 천천히 숨 쉬세요.", "没事的，慢慢呼吸。"], ["산모 产妇", "아기가 잘못되면 어떡해요?", "宝宝出问题怎么办？"], ["석형 硕亨", "그런 생각 하지 마세요. 저희가 옆에 있잖아요.", "别那样想，我们在旁边呢。"], ["민하 敏河", "산모님, 교수님 말씀대로 하시면 돼요.", "产妇，照教授说的做就行。"], ["산모 产妇", "네, 해 볼게요. 후우, 후우.", "好，我试试。呼，呼。"], ["석형 硕亨", "잘하고 있어요. 조금만 더 힘내세요.", "做得很好，再加把劲。"], ["산모 产妇", "교수님 목소리 들으니까 좀 나아졌어요.", "听着教授的声音好多了。"], ["석형 硕亨", "다행이에요. 이제 거의 다 왔어요.", "那就好，现在快结束了。"], ["민하 敏河", "교수님, 산모님 상태 안정됐어요.", "教授，产妇状态稳定了。"]],
 grammar:[["-으면 어떡해요?", "如果…怎么办：잘못되면 어떡해요 出问题怎么办。"], ["-지 마세요", "不要做：그런 생각 하지 마세요 别那样想。"], ["-고 있어요", "正在：잘하고 있어요 做得很好。"]],
 words:[["무섭다", "害怕", "저 너무 무서워요"], ["숨 쉬다", "呼吸", "천천히 숨 쉬세요"], ["옆에 있다", "在旁边", "저희가 옆에 있잖아요"], ["힘내다", "加油、使劲", "조금만 더 힘내세요"], ["안정되다", "稳定下来", "상태 안정됐어요"]],
 scene:"安慰人套：괜찮아요, 천천히 숨 쉬세요 没事的，慢慢呼吸。"},
-{"tab": "drama", "group": "11 · 슬기로운 의사생활 机智医生生活 TOPIK3-4 · 과자", "title": "俊莞的饼干", "bvid": "BV15o4y1U7nR", "vlabel": "《机智医生生活》原片片段 · 约1分56秒", "start": 0,
+{"tab": "drama", "group": "11 · 슬기로운 의사생활 机智医生生活 TOPIK3-4 · 과자", "title": "俊莞的饼干", "bvid": "", "vlabel": "", "start": 0,
 lines:[["준완 俊完", "내 과자 누가 먹었어?", "谁吃了我的饼干？"], ["익준 翼俊", "과자 하나 가지고 왜 그래?", "就一块饼干，至于吗？"], ["준완 俊完", "내 유일한 낙이 과자 먹는 거야.", "我唯一的乐趣就是吃饼干。"], ["익준 翼俊", "내 유일한 낙은 너 화나게 하는 거야.", "我唯一的乐趣是让你生气。"], ["준완 俊完", "야, 너 진짜 죽을래?", "喂，你真想死吗？"], ["송화 颂华", "또 싸운다, 또 싸워. 애들도 아니고.", "又吵架，又吵。都不是小孩子了。"], ["정원 政源", "그만해, 환자들 다 듣겠다.", "别吵了，患者都听见了。"], ["익준 翼俊", "미안해. 대신 커피 사 줄게.", "对不起，我请你喝咖啡。"], ["준완 俊完", "과자도 사 와. 두 봉지.", "饼干也买来，两包。"], ["익준 翼俊", "알았어, 알았어. 화 풀어.", "知道了知道了，消消气。"], ["석형 硕亨", "너희는 마흔이 넘어도 똑같네.", "你们过了四十还一样。"]],
 grammar:[["누가 먹었어?", "谁吃了？追问时用过去式。"], ["-는 거야", "就是…：과자 먹는 거야 就是吃饼干。"], ["화 풀어", "消消气：풀다 解开，화 풀다 消气。"]],
 words:[["과자", "饼干、零食", "내 과자 누가 먹었어"], ["유일하다", "唯一", "내 유일한 낙"], ["낙", "乐趣", "유일한 낙이 과자 먹는 거야"], ["싸우다", "吵架", "또 싸운다"], ["대신", "作为补偿", "대신 커피 사 줄게"]],
 scene:"朋友吵架和好套：미안해, 대신 커피 사 줄게 对不起，我请你喝咖啡。"},
-{"tab": "drama", "group": "12 · 슬기로운 의사생활 机智医生生活 TOPIK3-4 · 수고", "title": "您真是辛苦了", "bvid": "BV18A411E73P", "vlabel": "《机智医生生活》中韩双语片段只看 0:00–1:30 · 第1集", "start": 0, "seg": 90,
+{"tab": "drama", "group": "12 · 슬기로운 의사생활 机智医生生活 TOPIK3-4 · 수고", "title": "您真是辛苦了", "bvid": "", "vlabel": "", "start": 0,
 lines:[["익준 翼俊", "수고하셨습니다. 오늘 수술 길었죠?", "辛苦了，今天手术很长吧？"], ["간호사 护士", "교수님도 수고 많으셨어요.", "教授您也辛苦了。"], ["익준 翼俊", "환자 상태는 어때요?", "患者状态怎么样？"], ["간호사 护士", "안정적이에요. 보호자도 안심하셨어요.", "很稳定，家属也放心了。"], ["익준 翼俊", "다행이네요. 밤새 지켜봐 주세요.", "那就好，整夜留意一下。"], ["홍도 弘道", "교수님, 저도 같이 있을게요.", "教授，我也一起守着。"], ["익준 翼俊", "고마워. 힘들면 교대하자.", "谢谢，累了就换班。"], ["간호사 护士", "교수님, 식사는 하셨어요?", "教授，您吃饭了吗？"], ["익준 翼俊", "아직요. 끝나고 먹으려고요.", "还没，打算结束后再吃。"], ["홍도 弘道", "제가 김밥 사 올게요.", "我去买紫菜包饭来。"], ["익준 翼俊", "그럼 부탁해. 수고해 줘서 고마워.", "那拜托了，谢谢你这么辛苦。"]],
 grammar:[["수고하셨습니다", "辛苦了：对做完事的人说的慰劳话。"], ["-아/어 주세요", "请为我做：지켜봐 주세요 请留意一下。"], ["-려고요", "打算…：먹으려고요 打算吃。"]],
 words:[["수고하다", "辛苦、费心", "수고하셨습니다"], ["상태", "状态", "환자 상태는 어때요"], ["보호자", "家属", "보호자도 안심하셨어요"], ["교대하다", "换班", "힘들면 교대하자"], ["부탁하다", "拜托", "그럼 부탁해"]],
 scene:"职场慰劳套：수고하셨습니다 辛苦了；拜托人说 부탁해요。"},
-{"tab": "drama", "group": "13 · 응답하라 1988 请回答1988 TOPIK3-4 · 밥상", "title": "德善家吃饭发愁", "bvid": "BV1PokQz5Er3", "vlabel": "《请回答1988》原片片段 · 约1分钟", "start": 0,
+{"tab": "drama", "group": "13 · 응답하라 1988 请回答1988 TOPIK3-4 · 밥상", "title": "德善家吃饭发愁", "bvid": "", "vlabel": "", "start": 0,
 lines:[["엄마 妈妈", "밥 먹어라. 오늘은 콩나물국이다.", "吃饭了，今天是豆芽汤。"], ["덕선 德善", "또 콩나물이야? 어제도 먹었잖아.", "又是豆芽？昨天也吃了啊。"], ["엄마 妈妈", "집에 돈이 있어야 고기를 사지.", "家里得有钱才能买肉啊。"], ["보라 宝拉", "엄마, 저 계란프라이 하나만 해 주세요.", "妈，给我煎一个鸡蛋吧。"], ["노을 余晖", "누나만 해 주면 나도 해 줘야지.", "只给姐姐做的话也得给我做。"], ["덕선 德善", "나는 왜 맨날 둘째라서 손해야?", "为什么我总是因为是老二吃亏？"], ["아빠 爸爸", "덕선아, 아빠 계란 너 먹어라.", "德善，爸爸的鸡蛋你吃吧。"], ["덕선 德善", "됐어요. 아빠나 드세요.", "不用了，爸爸您吃吧。"], ["엄마 妈妈", "싸우지 말고 얼른 먹어. 식겠다.", "别吵了快吃，要凉了。"], ["덕선 德善", "그래도 우리 집 밥이 제일 맛있어.", "不过还是我家的饭最好吃。"]],
 grammar:[["또 -이야?", "又是…吗：또 콩나물이야 又是豆芽吗。"], ["-아야/어야 -지", "得…才能…：돈이 있어야 고기를 사지 有钱才能买肉。"], ["-지 말고", "不要…而…：싸우지 말고 얼른 먹어 别吵了快吃。"]],
 words:[["콩나물", "豆芽", "오늘은 콩나물국이다"], ["계란프라이", "煎鸡蛋", "계란프라이 하나만 해 주세요"], ["손해", "吃亏", "둘째라서 손해야"], ["얼른", "赶快", "얼른 먹어"], ["식다", "变凉", "식겠다"]],
 scene:"家里吃饭套：밥 먹어라 吃饭了；얼른 먹어, 식겠다 快吃，要凉了。"},
-{"tab": "drama", "group": "14 · 응답하라 1988 请回答1988 TOPIK3-4 · 첫눈", "title": "初雪告白", "bvid": "BV1br4y1F7Tp", "vlabel": "《请回答1988》原片片段 · 约1分31秒", "start": 0,
+{"tab": "drama", "group": "14 · 응답하라 1988 请回答1988 TOPIK3-4 · 첫눈", "title": "初雪告白", "bvid": "", "vlabel": "", "start": 0,
 lines:[["덕선 德善", "첫눈 오는 날 고백하면 성공 확률이 구십 퍼센트래.", "听说初雪那天告白，成功率有百分之九十。"], ["동룡 东龙", "그걸 믿냐? 누가 그래?", "你信那个？谁说的？"], ["덕선 德善", "다들 그렇게 말하잖아.", "大家都这么说啊。"], ["정환 狗焕", "쓸데없는 소리 하지 마.", "别说没用的话。"], ["덕선 德善", "너는 왜 맨날 찬물을 끼얹어?", "你为什么总是泼冷水？"], ["선우 善宇", "덕선아, 첫눈 오면 나한테 전화해.", "德善，下初雪就给我打电话。"], ["덕선 德善", "왜? 고백하게?", "为什么？要告白吗？"], ["선우 善宇", "아니, 그냥 같이 눈 보자고.", "不是，就是一起看雪。"], ["동룡 东龙", "오, 분위기 좋은데?", "哦，气氛不错嘛？"], ["정환 狗焕", "밥이나 먹어. 라면 불겠다.", "吃饭吧，面要坨了。"], ["덕선 德善", "첫눈아, 빨리 와라.", "初雪啊，快点来吧。"]],
 grammar:[["-하면", "如果…：고백하면 성공 확률이 높아 如果告白成功率高。"], ["-래", "听说：구십 퍼센트래 听说有百分之九十。"], ["-자고", "提议一起：같이 눈 보자고 一起看雪吧。"]],
 words:[["첫눈", "初雪", "첫눈 오는 날"], ["고백하다", "告白", "고백하면 성공 확률이"], ["성공 확률", "成功率", "성공 확률이 구십 퍼센트래"], ["찬물", "冷水", "찬물을 끼얹어"], ["분위기", "气氛", "분위기 좋은데"]],
 scene:"聊初雪套：첫눈 오면 전화해 下初雪就给我打电话。"},
-{"tab": "drama", "group": "15 · 응답하라 1988 请回答1988 TOPIK3-4 · 달리기", "title": "不想跑才要跑", "bvid": "BV1aZ4y1z7Gt", "vlabel": "《请回答1988》原片片段 · 约1分29秒", "start": 0,
+{"tab": "drama", "group": "15 · 응답하라 1988 请回答1988 TOPIK3-4 · 달리기", "title": "不想跑才要跑", "bvid": "", "vlabel": "", "start": 0,
 lines:[["택 阿泽", "오늘은 뛰기 싫어.", "今天不想跑。"], ["아빠 爸爸", "싫어도 해야지. 약속했잖아.", "不想也得做，不是约好了吗。"], ["택 阿泽", "왜 오늘도 뛰어야 돼요?", "为什么今天也得跑？"], ["아빠 爸爸", "오늘 뛰기 싫으니까 오늘 뛰는 거야.", "正因为今天不想跑，所以今天才要跑。"], ["택 阿泽", "그게 무슨 말이에요?", "那是什么意思？"], ["아빠 爸爸", "하기 싫은 날에 하는 게 진짜 실력이야.", "不想做的日子还做，那才是真本事。"], ["택 阿泽", "알겠어요. 딱 한 바퀴만 뛸게요.", "知道了，就跑一圈。"], ["아빠 爸爸", "그래, 천천히 뛰고 와.", "好，慢慢跑回来。"], ["택 阿泽", "다녀오겠습니다.", "我出发了。"], ["아빠 爸爸", "조심해서 다녀와.", "小心点，早去早回。"]],
 grammar:[["-기 싫어", "不想做：뛰기 싫어 不想跑。"], ["-니까", "因为：뛰기 싫으니까 뛰는 거야 因为不想跑才跑。"], ["-는 게", "…这件事：하는 게 진짜 실력이야 做才是真本事。"]],
 words:[["뛰다", "跑", "오늘은 뛰기 싫어"], ["약속하다", "约定", "약속했잖아"], ["실력", "实力、本事", "진짜 실력이야"], ["한 바퀴", "一圈", "한 바퀴만 뛸게요"], ["다녀오다", "去一趟回来", "다녀오겠습니다"]],
 scene:"鼓励人套：하기 싫은 날에 하는 게 진짜 실력이야 不想做的时候做才是真本事。"},
-{"tab": "drama", "group": "16 · 응답하라 1988 请回答1988 TOPIK3-4 · 원소", "title": "柳主任元素周期表", "bvid": "BV1k4411T7Sz", "vlabel": "《请回答1988》原片片段 · 约1分9秒", "start": 0,
+{"tab": "drama", "group": "16 · 응답하라 1988 请回答1988 TOPIK3-4 · 원소", "title": "柳主任元素周期表", "bvid": "", "vlabel": "", "start": 0,
 lines:[["동룡 아빠 柳主任", "자, 원소기호 외우는 법을 알려 줄게.", "来，我教你们记元素符号的方法。"], ["덕선 德善", "아저씨, 그거 시험에 나와요?", "叔叔，那个考试会考吗？"], ["동룡 아빠 柳主任", "노래로 외우면 절대 안 잊어버려.", "用歌来记，绝对忘不了。"], ["정환 狗焕", "아버지, 제발 그 노래만은 하지 마세요.", "爸，求您别唱那首歌。"], ["동룡 아빠 柳主任", "수소, 헬륨, 리튬, 베릴륨!", "氢、氦、锂、铍！"], ["선우 善宇", "생각보다 중독성 있는데요?", "比想象中洗脑啊？"], ["덕선 德善", "나도 따라 부를래. 수소, 헬륨!", "我也要跟着唱，氢、氦！"], ["동룡 东龙", "우리 아빠 또 시작이네.", "我爸又开始了。"], ["동룡 아빠 柳主任", "공부는 재미있게 해야 오래 가.", "学习要有趣才能坚持久。"], ["덕선 德善", "아저씨, 다음엔 수학 공식도 노래로 해 주세요.", "叔叔，下次数学公式也唱成歌吧。"]],
 grammar:[["-는 법", "…的方法：외우는 법 背的方法。"], ["-면 안 잊어버려", "如果…就不会忘：노래로 외우면 안 잊어버려。"], ["-아야 오래 가", "得…才能长久：재미있게 해야 오래 가。"]],
 words:[["원소기호", "元素符号", "원소기호 외우는 법"], ["외우다", "背诵", "노래로 외우면"], ["잊어버리다", "忘记", "절대 안 잊어버려"], ["중독성", "洗脑、上瘾性", "중독성 있는데요"], ["공식", "公式", "수학 공식"]],
 scene:"学习方法套：노래로 외우면 안 잊어버려 用歌记就忘不了。"},
-{"tab": "drama", "group": "17 · 응답하라 1988 请回答1988 TOPIK3-4 · 어른상", "title": "阿泽坐大人桌", "bvid": "BV11qP4z2EBx", "vlabel": "《请回答1988》原片片段 · 约1分56秒", "start": 0,
+{"tab": "drama", "group": "17 · 응답하라 1988 请回答1988 TOPIK3-4 · 어른상", "title": "阿泽坐大人桌", "bvid": "", "vlabel": "", "start": 0,
 lines:[["엄마들 妈妈们", "택아, 이리 와서 같이 먹어.", "阿泽，过来一起吃。"], ["택 阿泽", "네, 감사합니다.", "好的，谢谢。"], ["정환 엄마 狗焕妈妈", "택이는 어른들 상에서도 먼저 젓가락을 들어.", "阿泽在大人桌上也是先动筷子。"], ["덕선 엄마 德善妈妈", "우리 덕선이도 좀 배웠으면 좋겠다.", "我们德善也学学就好了。"], ["택 阿泽", "이거 정말 맛있어요. 더 먹어도 돼요?", "这个真好吃，可以再吃点吗？"], ["엄마들 妈妈们", "많이 먹어. 부족하면 더 줄게.", "多吃点，不够再给你。"], ["택 阿泽", "저는 이 동네 밥이 제일 좋아요.", "我最喜欢这条胡同的饭。"], ["선우 엄마 善宇妈妈", "택아, 엄마 밥 생각나지?", "阿泽，想妈妈做的饭了吧？"], ["택 阿泽", "네. 그래서 더 맛있게 먹으려고요.", "嗯，所以想吃得更香。"], ["엄마들 妈妈们", "아이고, 착해라. 많이 먹어라.", "哎哟，真乖，多吃点。"]],
 grammar:[["-아/어도 돼요?", "可以…吗：더 먹어도 돼요 可以再吃吗。"], ["-았/었으면 좋겠다", "希望…：배웠으면 좋겠다 希望学学。"], ["-려고요", "打算…：맛있게 먹으려고요 想吃得香。"]],
 words:[["젓가락", "筷子", "먼저 젓가락을 들어"], ["어른", "大人、长辈", "어른들 상에서도"], ["부족하다", "不够", "부족하면 더 줄게"], ["동네", "胡同、街区", "이 동네 밥이 제일 좋아요"], ["착하다", "乖、善良", "아이고, 착해라"]],
 scene:"在别人家吃饭套：더 먹어도 돼요 可以再吃点吗；정말 맛있어요 真好吃。"},
-{"tab": "drama", "group": "18 · 응답하라 1988 请回答1988 TOPIK3-4 · 공부", "title": "德善学习仪式感", "bvid": "BV1QE41197mc", "vlabel": "《请回答1988》原片片段 · 约1分2秒", "start": 0,
+{"tab": "drama", "group": "18 · 응답하라 1988 请回答1988 TOPIK3-4 · 공부", "title": "德善学习仪式感", "bvid": "", "vlabel": "", "start": 0,
 lines:[["덕선 德善", "공부하려면 준비가 중요해.", "要学习，准备很重要。"], ["정환 狗焕", "너는 준비만 하다 하루 다 가겠다.", "你光准备就过完一天了。"], ["덕선 德善", "책상 정리하고, 연필 깎고, 물도 떠 와야지.", "得整理书桌、削铅笔、倒水。"], ["동룡 东龙", "그다음엔 간식 먹어야지?", "然后还得吃零食吧？"], ["덕선 德善", "당연하지. 배고프면 집중이 안 돼.", "当然，饿了没法集中。"], ["선우 善宇", "덕선아, 이제 진짜 시작하자.", "德善，现在真的开始吧。"], ["덕선 德善", "잠깐만, 음악도 틀어야 돼.", "等一下，还得放音乐。"], ["정환 狗焕", "시험이 코앞인데 무슨 음악이야.", "考试就在眼前，放什么音乐。"], ["덕선 德善", "알았어, 알았어. 지금부터 진짜 공부한다.", "知道了知道了，从现在开始真学习。"], ["동룡 东龙", "그 말 벌써 세 번째야.", "这话已经第三次了。"]],
 grammar:[["-려면", "要想…：공부하려면 준비가 중요해 要学习准备重要。"], ["-아야/어야지", "得…才行：물도 떠 와야지 得倒水。"], ["-면 안 돼", "如果…就不行：배고프면 집중이 안 돼 饿了没法集中。"]],
 words:[["준비", "准备", "준비가 중요해"], ["책상", "书桌", "책상 정리하고"], ["연필", "铅笔", "연필 깎고"], ["간식", "零食", "간식 먹어야지"], ["집중", "集中", "집중이 안 돼"]],
 scene:"学习前套：지금부터 진짜 공부한다 从现在开始真学习。"},
-{"tab": "drama", "group": "19 · 미생 未生 TOPIK5 · 첫 출근", "title": "双语台词cut 01-1", "bvid": "BV1xf4y1R7zF", "vlabel": "《未生》自制双语字幕台词cut只看 0:00–1:30 · 01-1", "start": 0, "seg": 90,
+{"tab": "drama", "group": "19 · 미생 未生 TOPIK5 · 첫 출근", "title": "双语台词cut 01-1", "bvid": "", "vlabel": "", "start": 0,
 lines:[["장그래 张克莱", "안녕하십니까. 오늘부터 출근하게 된 장그래입니다.", "您好，我是今天开始上班的张克莱。"], ["김동식 金东植", "반가워요. 자리는 저쪽이에요.", "欢迎，座位在那边。"], ["장그래 张克莱", "감사합니다. 뭐부터 하면 될까요?", "谢谢，我先做什么好？"], ["오상식 吴尚植", "일단 앉아서 업무 파악부터 해.", "先坐下了解业务。"], ["장그래 张克莱", "네, 알겠습니다.", "好的，明白了。"], ["김동식 金东植", "모르는 거 있으면 바로 물어봐요.", "有不懂的马上问。"], ["장그래 张克莱", "네. 열심히 하겠습니다.", "好的，我会努力的。"], ["오상식 吴尚植", "열심히만 하지 말고 잘해야지.", "不能光努力，得做好。"], ["장그래 张克莱", "네, 명심하겠습니다.", "好的，我会记在心里。"], ["김동식 金东植", "긴장하지 마요. 처음엔 다 그래요.", "别紧张，刚开始都这样。"]],
 grammar:[["-게 되다", "变得、开始：출근하게 된 장그래입니다 开始上班的张克莱。"], ["뭐부터 하면 될까요?", "先做什么好？新人第一天常用。"], ["-지만 말고", "不要只…：열심히만 하지 말고 잘해야지 不能光努力。"]],
 words:[["출근하다", "上班", "오늘부터 출근하게 됐어요"], ["자리", "座位", "자리는 저쪽이에요"], ["업무", "业务", "업무 파악부터 해"], ["명심하다", "铭记", "명심하겠습니다"], ["긴장하다", "紧张", "긴장하지 마요"]],
 scene:"入职第一天套：뭐부터 하면 될까요 我先做什么好；모르는 거 있으면 물어보세요 不懂就问。"},
-{"tab": "drama", "group": "20 · 미생 未生 TOPIK5 · 복사", "title": "双语台词cut 01-3", "bvid": "BV1xf4y1R7zF", "vlabel": "《未生》自制双语字幕台词cut · 01-3 · 约1分3秒", "start": 0, "page": 3,
+{"tab": "drama", "group": "20 · 미생 未生 TOPIK5 · 복사", "title": "双语台词cut 01-3", "bvid": "", "vlabel": "", "start": 0,
 lines:[["김동식 金东植", "장그래 씨, 이거 복사 좀 해 줄래요?", "张克莱，能帮我复印一下这个吗？"], ["장그래 张克莱", "네, 몇 부 복사하면 될까요?", "好的，复印几份？"], ["김동식 金东植", "열 부요. 회의 전에 나눠 줘야 해요.", "十份，开会前要分发。"], ["장그래 张克莱", "복사기가 어디에 있어요?", "复印机在哪儿？"], ["김동식 金东植", "복도 끝에 있어요. 카드 찍고 쓰면 돼요.", "在走廊尽头，刷卡就能用。"], ["장그래 张克莱", "알겠습니다. 금방 해 오겠습니다.", "明白，我马上弄好回来。"], ["오상식 吴尚植", "순서 틀리지 않게 조심해.", "小心别弄错顺序。"], ["장그래 张克莱", "네, 확인하면서 하겠습니다.", "好的，我会边确认边做。"], ["김동식 金东植", "고마워요. 끝나면 회의실로 가져와요.", "谢谢，弄完拿到会议室来。"]],
 grammar:[["-아/어 줄래요?", "能帮我…吗：복사 좀 해 줄래요 能帮我复印吗。"], ["-면 될까요?", "…就可以了吗：몇 부 복사하면 될까요 复印几份好。"], ["-지 않게", "不要…地：틀리지 않게 조심해 小心别弄错。"]],
 words:[["복사하다", "复印", "복사 좀 해 줄래요"], ["부", "份", "열 부요"], ["회의", "会议", "회의 전에 나눠 줘야 해요"], ["복도", "走廊", "복도 끝에 있어요"], ["순서", "顺序", "순서 틀리지 않게"]],
 scene:"办公室拜托套：이거 복사 좀 해 줄래요 能帮我复印一下吗。"},
-{"tab": "drama", "group": "21 · 미생 未生 TOPIK5 · 조언", "title": "吴科长的提点", "bvid": "BV1bV411h7Co", "vlabel": "《未生》原片片段 · 约1分17秒", "start": 0,
+{"tab": "drama", "group": "21 · 미생 未生 TOPIK5 · 조언", "title": "吴科长的提点", "bvid": "", "vlabel": "", "start": 0,
 lines:[["오상식 吴尚植", "장그래, 회사 생활이 힘들지?", "张克莱，公司生活很累吧？"], ["장그래 张克莱", "아닙니다. 괜찮습니다.", "没有，还好。"], ["오상식 吴尚植", "괜찮은 척하지 마. 다 보여.", "别装没事，都看得出来。"], ["장그래 张克莱", "사실 조금 버겁습니다.", "其实有点吃力。"], ["오상식 吴尚植", "버거운 게 정상이야. 처음부터 잘하는 사람은 없어.", "吃力是正常的，没人一开始就做得好。"], ["장그래 张克莱", "그래도 뒤처지는 것 같아서 불안합니다.", "但总觉得落后，很不安。"], ["오상식 吴尚植", "남이랑 비교하지 마. 네 속도로 가.", "别和别人比，按你的速度走。"], ["장그래 张克莱", "네, 과장님.", "好的，科长。"], ["오상식 吴尚植", "모르면 물어보고, 실수하면 인정해. 그게 시작이야.", "不懂就问，错了就承认，这就是开始。"], ["장그래 张克莱", "명심하겠습니다. 감사합니다.", "我会记住的，谢谢您。"]],
 grammar:[["-은 척하지 마", "别装…：괜찮은 척하지 마 别装没事。"], ["-는 것 같아서", "觉得…所以：뒤처지는 것 같아서 불안해 觉得落后所以不安。"], ["-지 마", "不要：비교하지 마 别比较。"]],
 words:[["버겁다", "吃力", "조금 버겁습니다"], ["정상", "正常", "버거운 게 정상이야"], ["뒤처지다", "落后", "뒤처지는 것 같아서"], ["불안하다", "不安", "불안합니다"], ["인정하다", "承认", "실수하면 인정해"]],
 scene:"职场安慰套：남이랑 비교하지 마, 네 속도로 가 别和别人比，按你的速度走。"},
-{"tab": "drama", "group": "22 · 미생 未生 TOPIK5 · 눈물", "title": "安英怡被气哭", "bvid": "BV1Zy4y1v7Mj", "vlabel": "《未生》原片片段 · 约1分17秒", "start": 0,
+{"tab": "drama", "group": "22 · 미생 未生 TOPIK5 · 눈물", "title": "安英怡被气哭", "bvid": "", "vlabel": "", "start": 0,
 lines:[["안영이 安英怡", "왜 제 보고서만 다시 하라고 하세요?", "为什么只让我重做报告？"], ["상사 上司", "내용이 부족하니까 그렇지.", "内容不足才这样。"], ["안영이 安英怡", "다른 사람보다 더 열심히 했는데요.", "我比别人更努力了啊。"], ["상사 上司", "열심히 한 거랑 잘한 거랑은 달라.", "努力和做得好是两回事。"], ["안영이 安英怡", "알겠습니다. 다시 해 오겠습니다.", "明白了，我重新做。"], ["장그래 张克莱", "영이 씨, 괜찮아요?", "英怡，你没事吧？"], ["안영이 安英怡", "괜찮아요. 울 시간도 없어요.", "没事，连哭的时间都没有。"], ["장그래 张克莱", "커피 한잔 마시고 해요. 제가 사 올게요.", "喝杯咖啡再做吧，我去买。"], ["안영이 安英怡", "고마워요. 이번엔 꼭 통과할 거예요.", "谢谢，这次一定要通过。"], ["장그래 张克莱", "영이 씨는 할 수 있어요.", "你能做到的。"]],
 grammar:[["왜 -만 -라고 하세요?", "为什么只让我…：왜 제 보고서만 다시 하라고 하세요。"], ["-랑은 달라", "和…不同：열심히 한 거랑 잘한 거랑은 달라。"], ["-을 거예요", "将要：꼭 통과할 거예요 一定要通过。"]],
 words:[["보고서", "报告", "제 보고서만 다시 하라고"], ["부족하다", "不足", "내용이 부족하니까"], ["열심히", "努力地", "더 열심히 했는데요"], ["통과하다", "通过", "꼭 통과할 거예요"], ["울다", "哭", "울 시간도 없어요"]],
 scene:"安慰同事套：울 시간도 없어요 连哭的时间都没有；할 수 있어요 你能做到。"},
-{"tab": "drama", "group": "23 · 미생 未生 TOPIK5 · 재회", "title": "营业三组重逢", "bvid": "BV1eS4y1p7rM", "vlabel": "《未生》原片片段 · 约1分25秒", "start": 0,
+{"tab": "drama", "group": "23 · 미생 未生 TOPIK5 · 재회", "title": "营业三组重逢", "bvid": "", "vlabel": "", "start": 0,
 lines:[["오상식 吴尚植", "오랜만이다, 장그래.", "好久不见，张克莱。"], ["장그래 张克莱", "과장님, 잘 지내셨습니까?", "科长，您过得好吗？"], ["김동식 金东植", "우리 셋이 다시 모인 게 얼마 만이에요?", "我们三个人再聚是多久了？"], ["오상식 吴尚植", "밥이나 먹자. 오늘은 내가 살게.", "吃饭吧，今天我请。"], ["장그래 张克莱", "아닙니다. 제가 사겠습니다.", "不用，我来请。"], ["김동식 金东植", "그래도 많이 컸네, 장그래 씨.", "张克莱长大了很多啊。"], ["장그래 张克莱", "두 분 덕분입니다.", "多亏了二位。"], ["오상식 吴尚植", "덕분은 무슨. 네가 버틴 거야.", "什么多亏，是你坚持下来的。"], ["장그래 张克莱", "그래도 감사합니다. 정말로요.", "还是谢谢，真的。"], ["김동식 金东植", "자, 건배합시다. 우리 다시 시작합시다.", "来，干杯，我们重新开始吧。"]],
 grammar:[["얼마 만이에요?", "多久没…了：다시 모인 게 얼마 만이에요 多久没聚了。"], ["-덕분입니다", "多亏了…：두 분 덕분입니다 多亏二位。"], ["-읍시다", "一起…吧：건배합시다 干杯吧。"]],
 words:[["오랜만이다", "好久不见", "오랜만이다, 장그래"], ["모이다", "聚在一起", "다시 모인 게 얼마 만이에요"], ["버티다", "坚持、撑住", "네가 버틴 거야"], ["건배하다", "干杯", "건배합시다"], ["다시 시작하다", "重新开始", "우리 다시 시작합시다"]],
 scene:"重逢套：오랜만이에요, 잘 지내셨어요 好久不见，过得好吗。"},
-{"tab": "drama", "group": "24 · 미생 未生 TOPIK5 · 지퍼", "title": "拉链开了", "bvid": "BV1Zu4y1R7Ki", "vlabel": "《未生》原片片段 · 约54秒", "start": 0,
+{"tab": "drama", "group": "24 · 미생 未生 TOPIK5 · 지퍼", "title": "拉链开了", "bvid": "", "vlabel": "", "start": 0,
 lines:[["안영이 安英怡", "장그래 씨, 잠깐만요.", "张克莱，等一下。"], ["장그래 张克莱", "네? 왜 그러세요?", "嗯？怎么了？"], ["안영이 安英怡", "지퍼가 열렸어요.", "你拉链开了。"], ["장그래 张克莱", "네? 아, 감사합니다.", "什么？啊，谢谢。"], ["안영이 安英怡", "회의 들어가기 전에 확인하세요.", "进会议室前确认一下。"], ["장그래 张克莱", "정말 감사합니다. 큰일 날 뻔했어요.", "真谢谢，差点出大事。"], ["안영이 安英怡", "뭘요. 저도 가끔 그래요.", "没什么，我也偶尔这样。"], ["장그래 张克莱", "영이 씨 덕분에 살았어요.", "多亏英怡得救了。"], ["안영이 安英怡", "자, 이제 회의 가요. 늦겠어요.", "好了，去开会吧，要迟到了。"]],
 grammar:[["잠깐만요", "等一下：叫住人时用。"], ["-을 뻔했어요", "差点…：큰일 날 뻔했어요 差点出大事。"], ["-덕분에 살았어요", "多亏…得救了：영이 씨 덕분에 살았어요。"]],
 words:[["지퍼", "拉链", "지퍼가 열렸어요"], ["확인하다", "确认", "확인하세요"], ["큰일", "大事", "큰일 날 뻔했어요"], ["가끔", "偶尔", "저도 가끔 그래요"], ["늦다", "迟到", "늦겠어요"]],
 scene:"提醒人套：잠깐만요, 지퍼가 열렸어요 等一下，你拉链开了。"},
-{"tab": "drama", "group": "25 · 비밀의 숲 秘密森林 TOPIK6 · 이창준", "title": "李昌俊的警告", "bvid": "BV1424y1e7iv", "vlabel": "《秘密森林》原片片段 · 约1分28秒", "start": 0,
+{"tab": "drama", "group": "25 · 비밀의 숲 秘密森林 TOPIK6 · 이창준", "title": "李昌俊的警告", "bvid": "", "vlabel": "", "start": 0,
 lines:[["이창준 李昌俊", "황시목, 너무 깊이 파지 마.", "黄始木，别挖得太深。"], ["황시목 黄始木", "진실을 찾는 게 검사 일 아닙니까?", "寻找真相不就是检察官的工作吗？"], ["이창준 李昌俊", "진실은 때로 사람을 다치게 해.", "真相有时会伤人。"], ["황시목 黄始木", "그래도 멈출 수 없습니다.", "即便如此也不能停。"], ["이창준 李昌俊", "네가 다치는 건 상관없어?", "你受伤也无所谓吗？"], ["황시목 黄始木", "상관없습니다. 사건이 먼저입니다.", "无所谓，案件优先。"], ["이창준 李昌俊", "고집은 여전하구나.", "固执还是一点没变。"], ["황시목 黄始木", "선배님도 여전하십니다.", "前辈您也一样。"], ["이창준 李昌俊", "조심해. 이 숲은 생각보다 깊어.", "小心，这片森林比想象的深。"], ["황시목 黄始木", "그래서 더 들어가 봐야 합니다.", "所以更要进去看看。"]],
 grammar:[["-지 마", "不要：너무 깊이 파지 마 别挖太深。"], ["-아/어도 멈출 수 없어요", "即使…也不能停：그래도 멈출 수 없습니다。"], ["-보다 깊어", "比…深：생각보다 깊어 比想象的深。"]],
 words:[["진실", "真相", "진실을 찾는 게 검사 일"], ["검사", "检察官", "검사 일 아닙니까"], ["다치다", "受伤", "사람을 다치게 해"], ["고집", "固执", "고집은 여전하구나"], ["숲", "森林", "이 숲은 생각보다 깊어"]],
 scene:"警告套：조심해, 생각보다 깊어 小心，比想象的深。"},
-{"tab": "drama", "group": "26 · 비밀의 숲 秘密森林 TOPIK6 · 황시목", "title": "黄始木气人日常", "bvid": "BV1zt4y1i7g3", "vlabel": "《秘密森林1》黄始木片段 · 约1分37秒", "start": 0,
+{"tab": "drama", "group": "26 · 비밀의 숲 秘密森林 TOPIK6 · 황시목", "title": "黄始木气人日常", "bvid": "", "vlabel": "", "start": 0,
 lines:[["한여진 韩汝珍", "검사님은 왜 그렇게 말이 없어요?", "检察官你为什么话这么少？"], ["황시목 黄始木", "할 말이 없을 뿐입니다.", "只是没什么可说的。"], ["한여진 韩汝珍", "밥은 먹었어요?", "吃饭了吗？"], ["황시목 黄始木", "아직 안 먹었습니다.", "还没吃。"], ["한여진 韩汝珍", "그럼 같이 먹어요. 제가 살게요.", "那一起吃吧，我请客。"], ["황시목 黄始木", "괜찮습니다. 혼자 먹는 게 편합니다.", "不用，一个人吃更自在。"], ["한여진 韩汝珍", "와, 진짜 섭섭하네요.", "哇，真的让人伤心。"], ["황시목 黄始木", "섭섭하라고 한 말은 아닙니다.", "不是为了让你伤心才说的。"], ["한여진 韩汝珍", "알아요. 그래서 더 답답해요.", "我知道，所以更郁闷。"], ["황시목 黄始木", "다음엔 같이 먹겠습니다.", "下次一起吃。"], ["한여진 韩汝珍", "약속했어요. 잊지 마세요.", "说好了，别忘了。"]],
 grammar:[["-을 뿐입니다", "只是…：할 말이 없을 뿐입니다 只是没话说。"], ["-는 게 편합니다", "…更自在：혼자 먹는 게 편합니다 一个人吃更自在。"], ["-라고 한 말은 아닙니다", "不是为了…才说的：섭섭하라고 한 말은 아닙니다。"]],
 words:[["말이 없다", "话少", "왜 그렇게 말이 없어요"], ["혼자", "一个人", "혼자 먹는 게 편합니다"], ["섭섭하다", "伤心、失落", "진짜 섭섭하네요"], ["답답하다", "郁闷", "그래서 더 답답해요"], ["약속하다", "约定", "약속했어요"]],
 scene:"约饭被拒套：다음엔 같이 먹겠습니다 下次一起吃；약속했어요 说好了。"},
-{"tab": "drama", "group": "27 · 비밀의 숲 秘密森林 TOPIK6 · 수사", "title": "S1E03 知事故而不世故", "bvid": "BV1WtVeefEnE", "vlabel": "《秘密森林》S1E03片段 · 约1分41秒", "start": 0,
+{"tab": "drama", "group": "27 · 비밀의 숲 秘密森林 TOPIK6 · 수사", "title": "S1E03 知事故而不世故", "bvid": "", "vlabel": "", "start": 0,
 lines:[["한여진 韩汝珍", "현장에서 뭐 찾은 거 있어요?", "现场找到什么了吗？"], ["황시목 黄始木", "아직 확실한 건 없습니다.", "还没有确定的。"], ["한여진 韩汝珍", "범인은 왜 흔적을 남겼을까요?", "犯人为什么留下痕迹呢？"], ["황시목 黄始木", "일부러 남겼을 수도 있습니다.", "也可能是故意留下的。"], ["한여진 韩汝珍", "우리를 놀리는 거예요?", "是在耍我们吗？"], ["황시목 黄始木", "그럴 가능성도 배제할 수 없습니다.", "也不能排除这种可能。"], ["한여진 韩汝珍", "검사님은 항상 그렇게 조심스러워요?", "检察官你总是这么谨慎吗？"], ["황시목 黄始木", "확신 없이 말하면 사건이 흔들립니다.", "没有确信就开口，案件会动摇。"], ["한여진 韩汝珍", "알겠어요. 증거부터 찾죠.", "明白了，先找证据吧。"], ["황시목 黄始木", "네. 처음부터 다시 봅시다.", "好，从头再看一遍。"]],
 grammar:[["-은 거 있어요?", "有…的吗：찾은 거 있어요 找到什么了吗。"], ["-을 수도 있습니다", "也可能…：일부러 남겼을 수도 있습니다。"], ["-부터 찾죠", "先找…吧：증거부터 찾죠 先找证据吧。"]],
 words:[["현장", "现场", "현장에서 뭐 찾은 거 있어요"], ["범인", "犯人", "범인은 왜 흔적을 남겼을까요"], ["흔적", "痕迹", "흔적을 남겼을까요"], ["가능성", "可能性", "그럴 가능성도"], ["증거", "证据", "증거부터 찾죠"]],
 scene:"推理套：확신 없이 말하면 안 돼요 没有确信不能乱说；증거부터 찾죠 先找证据。"},
-{"tab": "drama", "group": "28 · 비밀의 숲 秘密森林 TOPIK6 · 한여진", "title": "韩汝珍的可爱日常", "bvid": "BV1ex411W7yS", "vlabel": "《秘密森林》韩汝珍片段 · 约1分钟", "start": 0,
+{"tab": "drama", "group": "28 · 비밀의 숲 秘密森林 TOPIK6 · 한여진", "title": "韩汝珍的可爱日常", "bvid": "", "vlabel": "", "start": 0,
 lines:[["한여진 韩汝珍", "검사님, 커피 마실래요?", "检察官，喝咖啡吗？"], ["황시목 黄始木", "괜찮습니다.", "不用了。"], ["한여진 韩汝珍", "제가 두 잔 샀는데요.", "我买了两杯呢。"], ["황시목 黄始木", "그럼 한 잔만 주십시오.", "那给我一杯吧。"], ["한여진 韩汝珍", "처음부터 그렇게 말하면 좋잖아요.", "一开始就这样说多好。"], ["황시목 黄始木", "감사합니다.", "谢谢。"], ["한여진 韩汝珍", "검사님도 웃을 줄 알아요?", "检察官你也会笑吗？"], ["황시목 黄始木", "필요하면 웃습니다.", "需要的话会笑。"], ["한여진 韩汝珍", "와, 방금 그거 농담이에요?", "哇，刚才那是玩笑吗？"], ["황시목 黄始木", "농담 아닙니다.", "不是玩笑。"], ["한여진 韩汝珍", "그게 더 웃겨요.", "那样更好笑。"]],
 grammar:[["-을래요?", "要…吗：커피 마실래요 喝咖啡吗。"], ["-면 좋잖아요", "…多好：그렇게 말하면 좋잖아요 这样说多好。"], ["-으면", "如果：필요하면 웃습니다 需要的话会笑。"]],
 words:[["커피", "咖啡", "커피 마실래요"], ["두 잔", "两杯", "두 잔 샀는데요"], ["웃다", "笑", "웃을 줄 알아요"], ["농담", "玩笑", "농담이에요"], ["웃기다", "好笑", "그게 더 웃겨요"]],
 scene:"请人喝咖啡套：커피 마실래요, 제가 살게요 喝咖啡吗，我请客。"},
-{"tab": "drama", "group": "29 · 비밀의 숲 秘密森林 TOPIK6 · 삭제장면", "title": "E12删减片段时针", "bvid": "BV1XX4y1S7kV", "vlabel": "《秘密森林》E12删减片段只看 0:00–1:30 · 自制中字", "start": 0, "seg": 90,
+{"tab": "drama", "group": "29 · 비밀의 숲 秘密森林 TOPIK6 · 삭제장면", "title": "E12删减片段时针", "bvid": "", "vlabel": "", "start": 0,
 lines:[["한여진 韩汝珍", "검사님, 오늘은 일찍 퇴근하세요.", "检察官，今天早点下班吧。"], ["황시목 黄始木", "아직 볼 서류가 남았습니다.", "还有文件没看完。"], ["한여진 韩汝珍", "서류는 내일 봐도 안 도망가요.", "文件明天看也不会跑。"], ["황시목 黄始木", "사건은 기다려 주지 않습니다.", "案件不会等人的。"], ["한여진 韩汝珍", "검사님 몸도 기다려 주지 않아요.", "检察官的身体也不会等人。"], ["황시목 黄始木", "걱정해 주시는 겁니까?", "您是在担心我吗？"], ["한여진 韩汝珍", "네, 걱정돼요. 그러니까 쉬세요.", "对，很担心，所以休息吧。"], ["황시목 黄始木", "알겠습니다. 오늘은 여기까지 하겠습니다.", "明白，今天就到这里。"], ["한여진 韩汝珍", "잘 생각했어요. 밥 먹고 가요.", "想通了就好，吃完饭再走。"], ["황시목 黄始木", "네, 그러겠습니다.", "好，就这样。"]],
 grammar:[["-아/어도 안 도망가요", "…也不会跑：내일 봐도 안 도망가요 明天看也不会跑。"], ["-아/어 주지 않습니다", "不会为…：기다려 주지 않습니다 不会等人。"], ["여기까지 하겠습니다", "就到这里：오늘은 여기까지 하겠습니다。"]],
 words:[["퇴근하다", "下班", "일찍 퇴근하세요"], ["서류", "文件", "볼 서류가 남았습니다"], ["사건", "案件", "사건은 기다려 주지 않습니다"], ["걱정되다", "担心", "걱정돼요"], ["쉬다", "休息", "그러니까 쉬세요"]],
 scene:"劝人下班套：오늘은 여기까지 하겠습니다 今天就到这里吧。"},
-{"tab": "drama", "group": "30 · 비밀의 숲 秘密森林 TOPIK6 · 검찰총장", "title": "荣升检察长", "bvid": "BV1qr4y1F7WX", "vlabel": "《秘密森林》只看 0:00–1:30 这一段 · 原片约2分36秒", "start": 0, "seg": 90,
+{"tab": "drama", "group": "30 · 비밀의 숲 秘密森林 TOPIK6 · 검찰총장", "title": "荣升检察长", "bvid": "", "vlabel": "", "start": 0,
 lines:[["기자 记者", "검찰총장이 되신 소감은 어떠십니까?", "成为检察总长的感想如何？"], ["이창준 李昌俊", "무거운 책임감을 느낍니다.", "感到沉重的责任感。"], ["기자 记者", "앞으로 어떤 검찰을 만들겠습니까?", "今后想打造怎样的检察厅？"], ["이창준 李昌俊", "국민이 믿을 수 있는 검찰을 만들겠습니다.", "打造国民能信任的检察厅。"], ["기자 记者", "비리 척결에 대한 의지는요?", "对铲除腐败的意志呢？"], ["이창준 李昌俊", "누구도 예외는 없습니다.", "任何人都没有例外。"], ["황시목 黄始木", "축하드립니다, 선배님.", "恭喜您，前辈。"], ["이창준 李昌俊", "고맙네. 자네도 조심하게.", "谢谢，你也小心点。"], ["황시목 黄始木", "저는 제 일을 하겠습니다.", "我会做我该做的事。"], ["이창준 李昌俊", "그래, 그게 자네답지.", "对，那才像你。"]],
 grammar:[["소감은 어떠십니까?", "感想如何？采访正式用语。"], ["-을 수 있는", "能…的：믿을 수 있는 검찰 能信任的检察厅。"], ["예외는 없습니다", "没有例外：누구도 예외는 없습니다。"]],
 words:[["검찰총장", "检察总长", "검찰총장이 되신 소감"], ["책임감", "责任感", "무거운 책임감을 느낍니다"], ["국민", "国民", "국민이 믿을 수 있는"], ["비리", "腐败", "비리 척결"], ["예외", "例外", "누구도 예외는 없습니다"]],
@@ -2187,7 +2248,7 @@ function interestDeck(tab){
 var INTEREST_MODS=[
   ["riize","🎤","TWS","16首全曲歌词全放页面 · 点每句，我逐个单词和语法讲给你听"],
   ["anime","🐧","动画片","啵乐乐一分钟短片段 · 全部台词阅读理解 · 重点单词语法 · 逐句跟练"],
-  ["drama","📺","韩剧","抖音Rita名单5部剧 · 第1批30段持续更新 · 每段约1分半有视频 · 全部台词阅读理解"]
+  ["drama","📺","韩剧","5部剧30段台词 · 全部台词阅读理解 · 重点单词语法 · 逐句跟练"]
 ];
 function riizeHTML(){
   var skins=["chair","heart","chef","house","snow","heart"];
@@ -2222,7 +2283,7 @@ function riizeHTML(){
   +'<div><span class="pill">'+esc(it.group)+(it.clip?' · '+esc(it.clip.title):'')+'</span></div>'
   +(it.bvid&&interestTab!=="riize"?'<div class="intvideo"><iframe src="https://player.bilibili.com/player.html?bvid='+it.bvid+'&page='+(it.vpage||1)+'&high_quality=1&autoplay=0&danmaku=0&t='+it.start+'" allowfullscreen scrolling="no" frameborder="0" title="'+esc(it.vlabel)+'"></iframe></div>'
     +'<div class="intvlabel"><span>▶ 约一分半片段 · '+esc(it.vlabel)+'</span><a href="https://www.bilibili.com/video/'+it.bvid+(it.vpage>1?'?p='+it.vpage:'')+'" target="_blank" rel="noopener">在B站打开 ›</a></div>'
-    +(it.seg?'<div style="margin-top:8px"><button class="primary" data-seg-play="'+it.seg+'">▶ 播放这一段（约1.5分钟，到点自动停）</button></div>':""):(interestTab==="riize"?"":'<div class="intvlabel"><span>这一段暂时没有带韩语字幕的视频，先看下面台词逐句跟读</span></div>'));
+    +(it.seg?'<div style="margin-top:8px"><button class="primary" data-seg-play="'+it.seg+'">▶ 播放这一段</button></div>':""):(interestTab==="riize"?"":'<div class="intvlabel"><span>这一段暂时没有带韩语字幕的视频，先看下面台词逐句跟读</span></div>'));
   if(it.clip){
     html+=clipHTML(it.clip,it.allLines,it.group);
   }else{
@@ -3198,7 +3259,6 @@ function cardVideo(c){
     return {bvid:"BV1NW411h7U3",page:pg,start:st,label:"养乐多老师 · "+SOUND_VIDEO_EP[pg]+" · 讲 "+c.prompt+"（约 "+fmtTime(st)+" 开始）"};
   }
   if(c.video&&c.video.bvid)return {bvid:c.video.bvid,page:c.video.page||1,start:c.video.start||0,label:c.video.title||"讲解视频"};
-  if(c.kpop&&c.kpop.bvid)return {bvid:c.kpop.bvid,start:c.kpop.start||0,label:"听这一句"};
   return null;
 }
 function videoHTML(c,auto){
@@ -3208,6 +3268,7 @@ function videoHTML(c,auto){
   return '<div class="video"><button data-video="'+v.bvid+'" data-page="'+(v.page||1)+'" data-start="'+v.start+'">▶ '+esc(v.label)+'（卡里直接播）</button><div class="video-slot"></div></div>';
 }
 function kpopHTML(c,auto,noVideo){
+  return ""; /* 例句不用歌词；没有逐句核对过的综艺片段就不硬配视频，例句本身带发音 */
   if(!c.kpop)return "";
   var k=c.kpop;
   return '<div class="kpop"><div class="meta">歌词例句 · '+esc(k.artist)+'《'+esc(k.song)+'》 · 点单词听发音</div>'
@@ -3434,7 +3495,7 @@ function sessionHTML(){
     '<button data-close-pop="1">关掉，看选项</button><button class="primary" id="nextbtn">下一张 ›</button>');
   return html;
 }
-var VIEW_BG={home:"#dff1fb",words:"#ffe1ec",grammar:"#e6f6ff",scenes:"#ffe6d2",intro:"#e5e0f8",match:"#ffdbe9",riize:"#ffe3d9",review:"#dcf2dc"};
+var VIEW_BG={home:"#dff3fd",words:"#ffe7ee",grammar:"#fff3cf",scenes:"#ffe9d9",intro:"#e3e9fb",match:"#ffe0ea",riize:"#ffe6d9",review:"#dcf2dc"};
 function render(){
   document.body.setAttribute("data-view",view);
   var bgc=VIEW_BG[view]||VIEW_BG.home;document.documentElement.style.background=bgc;
@@ -3455,7 +3516,7 @@ function render(){
   if(din){din.oninput=function(){if(drill)drill.input=din.value;};
     din.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();if(drill)drill.input=din.value;drillSubmit(false);}};
     try{din.focus({preventScroll:true});}catch(e){}}
-  bindDeckSwipe();bindTilt();bindInterestSwipe();
+  bindDeckSwipe();bindTilt();bindInterestSwipe();bindIntroSwipe();
   if(view==="match"&&!match){bindTree();requestAnimationFrame(function(){locateLevel(Math.max(1,Math.min(LEVELS,store.game.unlocked||1)),false);});}
   var rb=document.getElementById("resetbtn");
   if(rb)rb.onclick=function(){if(rb.textContent.indexOf("确定")<0){rb.textContent="确定清空？再点一次";return;}store={cards:{},game:{unlocked:1,stars:{}},cached:store.cached,pos:{},checkin:{days:{}}};deck=null;save();render();};
@@ -3471,6 +3532,14 @@ function render(){
     };
   });
   scanWarm();
+  if(window.requestIdleCallback)requestIdleCallback(function(){
+    try{
+      if(view==="intro"){var ss=CARDS.filter(function(c){return c.stage==="sounds";});
+        [introIdx,introIdx+1,introIdx+2].forEach(function(i){if(ss[i])warmCard(ss[i].audio,ss[i].audioText,false);});}
+      if(deck&&deck.cards){deck.cards.slice(deck.idx+1,deck.idx+4).forEach(function(c){warmCard(c.audio,c.audioText,false);});}
+      if(typeof bgmEnsureAudio==="function"&&!bgmAudio){var ba=bgmEnsureAudio();ba.preload="metadata";if(!ba.src)ba.src=BGM_FALLBACK;}
+    }catch(e){}
+  },{timeout:1800});
 }
 document.getElementById("app").addEventListener("click",function(e){
   var t=e.target;
@@ -3514,7 +3583,7 @@ document.getElementById("app").addEventListener("click",function(e){
   if(segBtn){var card=document.getElementById("intcard"),ifr=card&&card.querySelector(".intvideo iframe");
     if(ifr){var seg=+segBtn.getAttribute("data-seg-play");
       ifr.src=ifr.src.replace("autoplay=0","autoplay=1");
-      segBtn.textContent="⏸ 播放中…约1.5分钟后自动停";
+      segBtn.textContent="⏸ 播放中…";
       if(window.__segTimer)clearTimeout(window.__segTimer);
       window.__segTimer=setTimeout(function(){ifr.src=ifr.src.replace("autoplay=1","autoplay=0");segBtn.textContent="↻ 再播这一段";},seg*1000);}
     return;}
@@ -3569,6 +3638,9 @@ document.getElementById("app").addEventListener("click",function(e){
   if(t.closest("[data-study-review]")){startSession(dueList(),"复习");return;}
   var sf=t.closest("[data-srcf]");
   if(sf){sourceFilter=sf.getAttribute("data-srcf");render();return;}
+  if(t.closest("[data-intro-prev]")){if(introIdx>0){introIdx--;render();}return;}
+  if(t.closest("[data-intro-next]")){introIdx++;render();return;}
+  var ij=t.closest("[data-intro-jump]");if(ij){introIdx=+ij.getAttribute("data-intro-jump");render();window.scrollTo(0,0);return;}
   var open=t.closest("[data-open]");
   if(open){var c=byId(open.getAttribute("data-open"));
     if(c&&(c.stage==="words"||c.stage==="grammar"||c.stage==="scenes"))openDeckAt(c.stage,c.id);
