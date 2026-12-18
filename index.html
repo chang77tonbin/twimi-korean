@@ -1,5 +1,6 @@
 <!doctype html>
-<!-- Twimi 한국어 部署清单（等 Chang 建仓后照此推）：
+<!-- twimi build 2026-12-18e: 歌词整句/逐词/慢速用韩剧跟读同一韩语女声(pickVoice,整句.95/慢速.52/单词.85,歌词文本清洗校准)+读单词放慢.85(四十音单音不拖长)+按钮按下即触发(pointerdown,含歌词句)+全页音频互斥(claimAudio领号,旧朗读/连播/异步加载作废,四十音谐音例词等单音播完再读,连播压背景乐) -->
+<!-- Twimi 한국어 部署清单（仓库 chang77tonbin/twimi-korean，推 main 后 Cloudflare 自动部署）：
      仓库根目录放 index.html + aud1.js … aud33.js（共34个文件，音频分片在根目录，代码在 pages.dev/github.io 下按根目录加载，本地预览自动回退 assets/）。
      不要把 aud*.js 放进子文件夹；index.html 约4MB、aud 分片各约2-3MB，推送时可能要分批授权。
      学习进度存在打开者自己手机浏览器里，换链接/删桌面图标前先在站内导出存档。 -->
@@ -978,7 +979,8 @@ function boostPlayer(){
     if(__gainCtx.state==="suspended")__gainCtx.resume();
   }catch(e){}
 }
-document.addEventListener("pointerdown",boostPlayer,{passive:true});
+/* 增益图等真正播预录音频时再建（playFile/playSongEntry/playLinesSeq 内调用），
+   第一次点歌词/韩剧朗读或切页不被它拖慢 */
 var playingBtn=null;
 function stopMark(){if(window.__seqPlaying)return;if(playingBtn){playingBtn.classList.remove("playing");playingBtn=null;}}
 player.addEventListener("ended",stopMark);
@@ -1041,6 +1043,12 @@ function audioURL(idx){
   urlCache[idx]=u;return u;
 }
 var playToken=0;
+/* 全页音频互斥：任何新声音先领号，旧的异步加载/连播/朗读全部作废，不重叠 */
+function claimAudio(){playToken++;window.__seqPlaying=false;try{player.onended=null;}catch(e){}return playToken;}
+function stopOtherAudio(){claimAudio();cancelTTS();try{player.pause();}catch(e){}stopMark();}
+function isSingleWord(text){return /^[\uAC00-\uD7A3]{2,}$/.test(String(text||"").trim());}
+/* 读单词放慢：单个韩语词 0.85 倍读清音节；整句和慢速按钮的既定速度不动 */
+function wordRate(text,rate){return (isSingleWord(text)&&(!rate||rate>=1))?.85:rate;}
 var _dramaLineSet=null;
 function isDramaLine(text){
   if(!text)return false;
@@ -1058,15 +1066,17 @@ function playFile(file,text,btn,rate){
   /* 韩剧句子用标准女声读，不用电视剧原声切片 */
   if(isDramaLine(text)){cancelTTS();try{player.pause();}catch(e){}speakFallback(text,btn,rate);return;}
   boostPlayer();
-  /* 四十音单音节：加速短读，不拉长音 */
+  /* 单词放慢读清音节；四十音单音节不拉长音 */
+  var wantRate=rate;
+  rate=wordRate(text,rate);
   if(!rate&&text&&/^[\uAC00-\uD7A3]$/.test(String(text).trim()))rate=1;
   if(window.bgmDuck)bgmDuck();
-  window.__seqPlaying=false;try{player.onended=null;}catch(e){}
-  var myToken=++playToken;
+  var myToken=claimAudio();
+  try{player.pause();}catch(e){}
   try{player.playbackRate=rate||1;player.preservesPitch=true;player.webkitPreservesPitch=true;}catch(e){}
   cancelTTS();
   if(btn){stopMark();playingBtn=btn;btn.classList.add("playing");}
-  function fallback(){if(myToken===playToken)speakFallback(text,btn,rate?Math.max(.5,rate*.85):undefined);}
+  function fallback(){if(myToken===playToken)speakFallback(text,btn,wantRate?Math.max(.5,wantRate*.85):(isSingleWord(text)?.85:undefined),null,true);}
   function tryPlay(){
     try{player.playbackRate=rate||1;player.preservesPitch=true;player.webkitPreservesPitch=true;}catch(e){}
     var p;
@@ -1165,23 +1175,27 @@ function primeTTS(){
     speechSynthesis.speak(u);
   }catch(e){ttsPrimed=false;}
 }
-function speakFallback(text,btn,rate,onend){
+function speakFallback(text,btn,rate,onend,keepToken){
   if(window.bgmDuck)bgmDuck();
   if(!text||!("speechSynthesis" in window))return;
+  if(!keepToken){claimAudio();try{player.pause();}catch(e){}}
+  var myToken=playToken;
   ttsPrimed=true;
   if(btn){stopMark();playingBtn=btn;btn.classList.add("playing");}
   try{
     var wasSpeaking=speechSynthesis.speaking||speechSynthesis.pending;
     cancelTTS();
     var u=new SpeechSynthesisUtterance(text);
-    u.lang="ko-KR";u.volume=1;u.rate=(text&&text.length<=2)?Math.max(rate||1,1):(rate||.95);u.pitch=1;
+    var sayRate=wordRate(text,rate);
+    u.lang="ko-KR";u.volume=1;u.rate=/^[\uAC00-\uD7A3]$/.test(String(text).trim())?Math.max(sayRate||1,1):(sayRate||.95);u.pitch=1;
     u.onend=u.onerror=function(){
+      if(myToken!==playToken)return;
       if(btn&&playingBtn===btn&&!onend)stopMark();
       if(window.bgmResumeSoon)bgmResumeSoon(900);
       if(onend)onend();
     };
     var pick=pickVoice();if(pick)u.voice=pick;
-    var speakNow=function(){try{speechSynthesis.speak(u);
+    var speakNow=function(){if(myToken!==playToken)return;try{speechSynthesis.speak(u);
       var iv=setInterval(function(){if(!speechSynthesis.speaking){clearInterval(iv);return;}try{speechSynthesis.resume();}catch(e2){}},4000);
       setTimeout(function(){clearInterval(iv);},120000);}catch(e3){}};
     if(wasSpeaking)setTimeout(speakNow,80);else speakNow();
@@ -1189,14 +1203,30 @@ function speakFallback(text,btn,rate,onend){
 }
 if("speechSynthesis" in window){try{pickVoice();speechSynthesis.onvoiceschanged=function(){ttsVoice=null;pickVoice();};}catch(e){}}
 function speakSlow(text,btn){
-  try{player.pause();}catch(e){}
   if(btn){var old=btn.textContent;btn.textContent="慢速播放中…";
     setTimeout(function(){btn.textContent=old;},Math.max(1800,text.length*260));}
   speakFallback(text,btn,.52);
 }
+/* 歌词朗读换韩剧跟读同款女声：同一 pickVoice 韩语女声 + ko-KR，
+   整句 0.95、慢速 0.52、单词 0.85，和韩剧区完全一致，不再播预录歌词音频。
+   发音校准：去掉括号/引号等会让朗读卡住或读出声的符号，合并重复标点，
+   无句尾标点的整句补句号让句尾收稳；韩语连音由韩语女声按标准读音处理。 */
+function cleanLyricSpeech(text){
+  var t=String(text||"")
+    .replace(/[()\[\]{}<>《》「」『』"\u201C\u201D\u2018\u2019~*_\/\\|·•]/g," ")
+    .replace(/([.!?,])\1+/g,"$1")
+    .replace(/\s+([,.!?])/g,"$1")
+    .replace(/\s+/g," ").trim();
+  if(t.indexOf(" ")>0&&!/[.!?]$/.test(t))t+=".";
+  return t;
+}
+function speakLyric(text,btn){speakFallback(cleanLyricSpeech(text),btn);}
+function speakLyricSlow(text,btn){speakSlow(cleanLyricSpeech(text),btn);}
+function inSongPage(btn){return !!(btn&&btn.closest&&btn.closest(".songpage"));}
 var songUrlCache={};
 function playSongEntry(text,btn,rate){
   if(window.bgmDuck)bgmDuck();
+  claimAudio();boostPlayer();rate=wordRate(text,rate);
   cancelTTS();
   if(btn){stopMark();playingBtn=btn;btn.classList.add("playing");}
   try{
@@ -1207,20 +1237,20 @@ function playSongEntry(text,btn,rate){
     else{try{player.currentTime=0;}catch(err2){}}
     player.playbackRate=rate||1;
     try{player.preservesPitch=true;player.webkitPreservesPitch=true;}catch(err3){}
-    var pr=player.play();if(pr&&pr.catch)pr.catch(function(){speakFallback(text,btn,rate);});
-  }catch(err4){speakFallback(text,btn,rate);}
+    var pr=player.play();if(pr&&pr.catch)pr.catch(function(){speakFallback(text,btn,rate,null,true);});
+  }catch(err4){speakFallback(text,btn,rate,null,true);}
 }
 function playSongLine(text,btn,rate){
-  if(typeof SONGAUD!=="undefined"&&SONGAUD[text]){playToken++;playSongEntry(text,btn,rate);return true;}
+  if(typeof SONGAUD!=="undefined"&&SONGAUD[text]){playSongEntry(text,btn,rate);return true;}
   var digits=(text&&typeof AUDKEY!=="undefined"&&AUDKEY[text])||"";
   if(digits.indexOf("8")<0)return false;
-  var myToken=++playToken;
+  var myToken=claimAudio();cancelTTS();try{player.pause();}catch(e){}
   if(btn){stopMark();playingBtn=btn;btn.classList.add("playing");btn.classList.add("loading");}
   loadAudChunk(8).then(function(ok){
     if(btn)btn.classList.remove("loading");
     if(myToken!==playToken)return;
     if(ok&&typeof SONGAUD!=="undefined"&&SONGAUD[text])playSongEntry(text,btn,rate);
-    else speakFallback(text,btn,rate);
+    else speakFallback(text,btn,rate,null,true);
   });
   return true;
 }
@@ -1239,13 +1269,16 @@ function chunkForText(text){
 function preloadForText(text){var n=chunkForText(text);if(n)loadAudChunk(n);}
 document.addEventListener("pointerdown",function(e){
   var b=e.target.closest?e.target.closest("[data-std-say],[data-slow-say],[data-speak],[data-play]"):null;
-  if(b)preloadForText(b.getAttribute("data-std-say")||b.getAttribute("data-slow-say")||b.getAttribute("data-speak")||b.getAttribute("data-text")||"");
+  if(!b)return;
+  if(inSongPage(b)){primeTTS();return;}
+  preloadForText(b.getAttribute("data-std-say")||b.getAttribute("data-slow-say")||b.getAttribute("data-speak")||b.getAttribute("data-text")||"");
 },true);
 var lineUrlCache={};
 function playLinesSeq(lines,btn,rate){
   if(!lines||!lines.length)return;
-  var myToken=++playToken;
-  cancelTTS();
+  if(window.bgmDuck)bgmDuck();
+  var myToken=claimAudio();
+  cancelTTS();try{player.pause();}catch(e){}
   if(btn){window.__seqPlaying=false;stopMark();playingBtn=btn;btn.classList.add("playing");btn.classList.add("loading");}
   window.__seqPlaying=true;
   var chunkSet={};lines.forEach(function(l){var cn=chunkForText(l[1]);if(cn)chunkSet[cn]=1;});
@@ -1257,13 +1290,15 @@ function playLinesSeq(lines,btn,rate){
     function next(){
       if(myToken!==playToken)return;
       if(i>=lines.length){window.__seqPlaying=false;stopMark();return;}
+      if(window.bgmDuck)bgmDuck();
       var text=lines[i][1];i++;
-      if(isDramaLine(text)){speakFallback(text,btn,rate,function(){setTimeout(next,180);});return;}
+      if(isDramaLine(text)){speakFallback(text,btn,rate,function(){setTimeout(next,180);},true);return;}
       var e=(typeof NEWAUD!=="undefined"&&NEWAUD[text])||null;
-      if(!e){speakFallback(text,btn,rate);setTimeout(next,Math.max(900,text.length*220));return;}
+      if(!e){if("speechSynthesis" in window)speakFallback(text,btn,rate,function(){setTimeout(next,180);},true);else setTimeout(next,300);return;}
       try{
         var src=lineUrlCache[text];
         if(!src){src=URL.createObjectURL(new Blob([b91dec(e[1]).subarray(0,e[0])],{type:"audio/aac"}));lineUrlCache[text]=src;}
+        cancelTTS();boostPlayer();
         player.src=src;player.setAttribute("data-src",src);
         player.playbackRate=rate||1;
         try{player.preservesPitch=true;player.webkitPreservesPitch=true;}catch(err){}
@@ -1327,17 +1362,7 @@ function warmBtn(btn,prime){
 var warmObserver=null;
 function scanWarm(){
   try{
-    if(document.querySelector(".songpage")){
-      clearTimeout(window.__songWarmTimer);
-      window.__songWarmTimer=setTimeout(function(){
-        try{
-          if(!warmAllowed())return;
-          var toks=document.querySelectorAll(".lyr[open] [data-speak]");
-          Array.prototype.slice.call(toks,0,12).forEach(function(b){warmBtn(b,false);});
-        }catch(e){}
-      },1000);
-      return;
-    }
+    if(document.querySelector(".songpage"))return;/* 歌词走韩剧女声朗读，不预拉音频分片 */
     if(typeof match!=="undefined"&&match&&match.tiles)
       match.tiles.slice(0,24).forEach(function(t){warmCard(t.audio,t.audioText||t.text,false);});
     var btns=document.querySelectorAll("[data-play],[data-speak],[data-std-say],[data-slow-say]");
@@ -1363,6 +1388,13 @@ function suppressAudioClick(t){
 }
 function audioBtnPlay(btn){
   lastPointerAudio={btn:btn,time:Date.now()};
+  clearWarmQueue();
+  if(inSongPage(btn)){
+    var lt=btn.getAttribute("data-speak")||btn.getAttribute("data-std-say");
+    if(lt!=null){speakLyric(lt,btn);return;}
+    var lslow=btn.getAttribute("data-slow-say");
+    if(lslow!=null){speakLyricSlow(lslow,btn);return;}
+  }
   if(btn.hasAttribute("data-play")){playFile(btn.getAttribute("data-play")||null,btn.getAttribute("data-text")||"",btn);return;}
   var st=btn.getAttribute("data-speak");
   if(st!=null){if(!playSongLine(st,btn,1))playFile((typeof TOKAUDIO!=="undefined"&&TOKAUDIO[st])||null,st,btn);return;}
@@ -1444,7 +1476,6 @@ function switchTab(b){
   if(deck){deck.sheet=false;deck.pop=false;}
   if(next==="riize"&&view!=="riize"&&typeof interestTab!=="undefined")interestTab=null;
   view=next;session=null;match=null;drill=null;query="";sourceFilter="all";
-  if(view==="riize"&&typeof loadAudChunk==="function")loadAudChunk(8);
   render();window.scrollTo(0,0);
 }
 document.addEventListener("pointerdown",function(e){
@@ -1459,7 +1490,7 @@ document.getElementById("tabs").addEventListener("pointerdown",function(e){
   var b=e.target.closest("[data-tab]");if(!b)return;
   if(b.getAttribute("data-tab")===view&&!session&&!drill)return;
   _tabPointerAt=Date.now();
-  requestAnimationFrame(function(){switchTab(b);});
+  switchTab(b);
 },{passive:true});
 document.getElementById("tabs").addEventListener("click",function(e){
   if(Date.now()-_tabPointerAt<600)return;
@@ -2124,8 +2155,7 @@ function startReading(song,lineObj,btn){
   }
   /* 先停掉整句/背景音和后台预热，麦克风不用和它们抢，识别启动更快 */
   clearWarmQueue();
-  try{player.pause();}catch(e){}
-  cancelTTS();
+  stopOtherAudio();
   if(window.bgmDuck)bgmDuck();
   try{if(recog)recog.abort();}catch(e){}
   recog=new SR();
@@ -3545,7 +3575,7 @@ function openMnemonic(c){
     +'<button data-mn-next="1" '+(idx>=sounds.length-1?"disabled":"")+'>下一个音</button>'
     +'<button data-close-mn="1">关掉</button></div></div>';
   sheet.addEventListener("click",function(e){
-    if(e.target===sheet||e.target.closest("[data-close-mn]")){sheet.remove();return;}
+    if(e.target===sheet||e.target.closest("[data-close-mn]")){window.__mnSeq=(window.__mnSeq||0)+1;stopOtherAudio();sheet.remove();return;}
     if(e.target.closest("[data-mn-replay]")){openMnemonic(c);return;}
     if(e.target.closest("[data-mn-prev]")&&idx>0){openMnemonic(sounds[idx-1]);return;}
     if(e.target.closest("[data-mn-next]")&&idx<sounds.length-1){openMnemonic(sounds[idx+1]);return;}
@@ -3553,13 +3583,20 @@ function openMnemonic(c){
   document.body.appendChild(sheet);
   var mnSeq=(window.__mnSeq=(window.__mnSeq||0)+1);
   if(c.audio)playFile(c.audio,c.audioText,null);
+  var mnTok=playToken;
   if(c.exKo){
     if(typeof preloadForText==="function")preloadForText(c.exKo);
-    setTimeout(function(){
-      if(window.__mnSeq!==mnSeq||!document.body.contains(sheet))return;
+    var mnWait=0;
+    function mnExample(){
+      if(window.__mnSeq!==mnSeq||playToken!==mnTok||!document.body.contains(sheet))return;
+      /* 单音还在播/还在加载就等它播完，例词不抢、不重叠 */
+      if(mnWait<12&&((!player.paused&&!player.ended)||speechSynthesis.speaking||speechSynthesis.pending)){
+        mnWait++;setTimeout(mnExample,300);return;
+      }
       var wb=sheet.querySelector(".mnexword");
       playFile(null,c.exKo,wb);
-    },1150);
+    }
+    setTimeout(mnExample,1150);
   }
 }
 var SOUND_VIDEO_PAGES={"ㅏ": 1, "ㅑ": 1, "ㅓ": 1, "ㅕ": 1, "ㅗ": 1, "ㅛ": 1, "ㅜ": 1, "ㅠ": 1, "ㅡ": 1, "ㅣ": 1, "ㅐ": 9, "ㅒ": 9, "ㅔ": 9, "ㅖ": 9, "ㅘ": 9, "ㅙ": 9, "ㅚ": 9, "ㅝ": 9, "ㅞ": 9, "ㅟ": 9, "ㅢ": 9, "ㄱ": 2, "ㄴ": 2, "ㄷ": 2, "ㄹ": 2, "ㅁ": 4, "ㅂ": 4, "ㅅ": 4, "ㅇ": 4, "ㅈ": 4, "ㅊ": 5, "ㅋ": 5, "ㅌ": 5, "ㅍ": 5, "ㅎ": 5, "ㄲ": 6, "ㄸ": 6, "ㅃ": 6, "ㅆ": 6, "ㅉ": 6};
@@ -4005,10 +4042,10 @@ document.getElementById("app").addEventListener("click",function(e){
   var go=t.closest("[data-goto]");
   if(go){view=go.getAttribute("data-goto");session=null;match=null;drill=null;render();window.scrollTo(0,0);return;}
   var slow=t.closest("[data-slow-say]");
-  if(slow){var slowText=slow.getAttribute("data-slow-say");if(playSongLine(slowText,slow,.6))return;if(chunkForText(slowText))playFile(null,slowText,slow,.65);else speakSlow(slowText,slow);return;}
+  if(slow){audioBtnPlay(slow);return;}
   if(t.closest("[data-clip-zh]")){clipZhOff=!clipZhOff;render();return;}
    var stdSay=t.closest("[data-std-say]");
-  if(stdSay){var stdText=stdSay.getAttribute("data-std-say");if(!playSongLine(stdText,stdSay,1))playFile(null,stdText,stdSay);return;}
+  if(stdSay){audioBtnPlay(stdSay);return;}
   var seekBtn=t.closest("[data-line-seek]");
   if(seekBtn){var card2=document.getElementById("intcard"),ifr2=card2&&card2.querySelector(".intvideo iframe");
     if(ifr2){var tt=Math.max(0,Math.floor(+seekBtn.getAttribute("data-line-seek")||0));
@@ -4030,7 +4067,7 @@ document.getElementById("app").addEventListener("click",function(e){
       window.__segTimer=setTimeout(function(){ifr.src=ifr.src.replace("autoplay=1","autoplay=0");segBtn.textContent="↻ 再播这一段";},seg*1000);}
     return;}
   var yon=t.closest("[data-yonsei]");
-  if(yon){var yp=document.getElementById("yonseiplayer");if(yp){yp.innerHTML='<iframe src="https://player.bilibili.com/player.html?bvid=BV1UL411v7GT&page='+yon.getAttribute("data-yonsei")+'&high_quality=1&autoplay=1&danmaku=0" allowfullscreen scrolling="no" frameborder="0" title="延世四十音真人老师带读"></iframe>';yp.scrollIntoView({behavior:"smooth",block:"center"});}return;}
+  if(yon){var yp=document.getElementById("yonseiplayer");if(yp){stopOtherAudio();if(typeof bgmDuckVideo==="function")bgmDuckVideo(100);yp.innerHTML='<iframe src="https://player.bilibili.com/player.html?bvid=BV1UL411v7GT&page='+yon.getAttribute("data-yonsei")+'&high_quality=1&autoplay=1&danmaku=0" allowfullscreen scrolling="no" frameborder="0" title="延世四十音真人老师带读"></iframe>';yp.scrollIntoView({behavior:"smooth",block:"center"});}return;}
   var itab=t.closest("[data-interest-tab]");
   if(itab){interestTab=itab.getAttribute("data-interest-tab");interestIdx=(store.pos&&store.pos["interest-"+interestTab])||0;scoreResult=null;render();window.scrollTo(0,0);return;}
   if(t.closest("[data-interest-home]")){interestTab=null;scoreResult=null;render();window.scrollTo(0,0);return;}
@@ -4042,7 +4079,7 @@ document.getElementById("app").addEventListener("click",function(e){
   var readBtn=t.closest("[data-read-score]");
   if(readBtn&&interestTab){var dit=interestDeck(interestTab)[+readBtn.getAttribute("data-read-score")];if(dit)startReading({title:dit.group},dit,readBtn);return;}
   var speak=t.closest("[data-speak]");
-  if(speak){var st=speak.getAttribute("data-speak");if(!playSongLine(st,speak,1))playFile((typeof TOKAUDIO!=="undefined"&&TOKAUDIO[st])||null,st,speak);return;}
+  if(speak){audioBtnPlay(speak);return;}
   var wr=t.closest("[data-write]");
   if(wr){openWrite(wr.getAttribute("data-write"),wr.getAttribute("data-write-audio"),wr.getAttribute("data-write-say"));return;}
   var fold=t.closest("[data-fold]");
@@ -4115,7 +4152,8 @@ document.getElementById("app").addEventListener("click",function(e){
         +'<p class="note" style="margin:0">已跳到讲这一组音的那一集，跟着老师口型读 '+esc(yc.audioText)+'。</p>'
         +'<div class="video"><iframe src="https://player.bilibili.com/player.html?bvid=BV1UL411v7GT&page='+ypage+'&high_quality=1&autoplay=1&danmaku=0" allowfullscreen scrolling="no" frameborder="0" title="延世四十音真人老师带读"></iframe></div>'
         +'<div class="popbtns" style="margin-top:14px"><button class="primary" data-close-vid="1">关掉</button></div></div>';
-      ysheet.addEventListener("click",function(e){if(e.target===ysheet||e.target.closest("[data-close-vid]"))ysheet.remove();});
+      ysheet.addEventListener("click",function(e){if(e.target===ysheet||e.target.closest("[data-close-vid]")){ysheet.remove();window.__videoDuckUntil=0;if(window.bgmResumeSoon)bgmResumeSoon(900);}});
+      stopOtherAudio();if(typeof bgmDuckVideo==="function")bgmDuckVideo(100);
       document.body.appendChild(ysheet);
     }
     return;
@@ -4130,7 +4168,8 @@ document.getElementById("app").addEventListener("click",function(e){
         +'<p class="note" style="margin:0">已跳到讲 '+esc(sc.prompt)+' 的片段，跟着口型读。</p>'
         +'<div class="video"><iframe src="https://player.bilibili.com/player.html?bvid='+v2.bvid+'&page='+v2.page+'&high_quality=1&autoplay=1&danmaku=0&t='+v2.start+'" allowfullscreen scrolling="no" frameborder="0" title="'+esc(v2.label)+'"></iframe></div>'
         +'<div class="popbtns" style="margin-top:14px"><button class="primary" data-close-vid="1">关掉</button></div></div>';
-      sheet.addEventListener("click",function(e){if(e.target===sheet||e.target.closest("[data-close-vid]"))sheet.remove();});
+      sheet.addEventListener("click",function(e){if(e.target===sheet||e.target.closest("[data-close-vid]")){sheet.remove();window.__videoDuckUntil=0;if(window.bgmResumeSoon)bgmResumeSoon(900);}});
+      stopOtherAudio();if(typeof bgmDuckVideo==="function")bgmDuckVideo(100);
       document.body.appendChild(sheet);
     }
     return;
@@ -4139,6 +4178,7 @@ document.getElementById("app").addEventListener("click",function(e){
   if(vid){
     var slot=vid.parentElement.querySelector(".video-slot");
     if(slot&&!slot.innerHTML){
+      stopOtherAudio();if(typeof bgmDuckVideo==="function")bgmDuckVideo(100);
       slot.innerHTML='<div class="video"><iframe src="https://player.bilibili.com/player.html?bvid='+vid.getAttribute("data-video")+'&page='+(vid.getAttribute("data-page")||1)+'&high_quality=1&autoplay=1&danmaku=0&t='+vid.getAttribute("data-start")+'" allowfullscreen scrolling="no" frameborder="0"></iframe></div>';
       vid.textContent="视频已在下面播放（需要网络）";
     }
@@ -4224,19 +4264,22 @@ function bgmStart(){
   go();
 }
 window.bgmDuck=function(){
+  clearTimeout(bgmResumeTimer);
   if(!bgmOn||bgmDucked)return;
-  bgmDucked=true;clearTimeout(bgmResumeTimer);
+  bgmDucked=true;
   if(bgmAudio)try{bgmAudio.pause();}catch(e){}
   bgmBtnSync();
 };
 window.bgmResumeSoon=function(ms){
   if(!bgmOn||!bgmDucked)return;
   clearTimeout(bgmResumeTimer);
+  var wait=ms||1200,vu=window.__videoDuckUntil||0;
+  if(vu>Date.now())wait=Math.max(wait,vu-Date.now());
   bgmResumeTimer=setTimeout(function(){
     if(bgmOn&&bgmDucked){bgmDucked=false;bgmStart();}
-  },ms||1200);
+  },wait);
 };
-function bgmDuckVideo(sec){if(window.bgmDuck)bgmDuck();window.bgmResumeSoon(((sec||95)+4)*1000);}
+function bgmDuckVideo(sec){window.__videoDuckUntil=Date.now()+((sec||95)+4)*1000;if(window.bgmDuck)bgmDuck();window.bgmResumeSoon(((sec||95)+4)*1000);}
 (function(){
   var bar=document.createElement("div");bar.id="bgmbar";
   bar.innerHTML='<button id="bgmtoggle" type="button" aria-label="背景音乐开关，初次见面并不按计划进行" title="初次见面并不按计划进行 · 点下就播，再点暂停">🎵 播放音乐</button>'
@@ -4257,7 +4300,8 @@ function bgmDuckVideo(sec){if(window.bgmDuck)bgmDuck();window.bgmResumeSoon(((se
       if(bgmAudio)try{bgmAudio.pause();}catch(e){}
       bgmBtnSync();return;
     }
-    bgmOn=true;bgmDucked=false;clearTimeout(bgmResumeTimer);bgmStart();
+    if(typeof stopOtherAudio==="function")stopOtherAudio();
+    bgmOn=true;bgmDucked=false;clearTimeout(bgmResumeTimer);window.__videoDuckUntil=0;bgmStart();
   });
   try{player.addEventListener("ended",function(){window.bgmResumeSoon(900);});}catch(e){}
   window.addEventListener("blur",function(){
@@ -4266,9 +4310,9 @@ function bgmDuckVideo(sec){if(window.bgmDuck)bgmDuck();window.bgmResumeSoon(((se
   });
   document.addEventListener("pointerdown",function(e){
     var seg=e.target.closest&&e.target.closest("[data-seg-play]");
-    if(seg)bgmDuckVideo(Number(seg.getAttribute("data-seg-play"))||90);
+    if(seg){if(typeof stopOtherAudio==="function")stopOtherAudio();bgmDuckVideo(Number(seg.getAttribute("data-seg-play"))||90);}
     var seek=e.target.closest&&e.target.closest("[data-line-seek]");
-    if(seek)bgmDuckVideo(100);
+    if(seek){if(typeof stopOtherAudio==="function")stopOtherAudio();bgmDuckVideo(100);}
   },true);
 })();
 
@@ -4656,23 +4700,29 @@ function toggleInlineVideo(btn,slot,bvid,t,title){
     slot.hidden=true;slot.innerHTML="";
     btn.textContent=btn.getAttribute("data-orig-label");
     btn.setAttribute("aria-expanded","false");
+    window.__videoDuckUntil=0;if(window.bgmResumeSoon)bgmResumeSoon(900);
     return;
   }
+  stopOtherAudio();
   closeOtherLyrVideos(slot);
   slot.innerHTML=lyrVideoHTML(bvid,t,title);
   slot.hidden=false;
   btn.textContent="⏸ 收起视频";
   btn.setAttribute("aria-expanded","true");
-  if(window.bgmDuck)bgmDuck();
-  if(window.bgmResumeSoon)window.bgmResumeSoon(104000);
+  if(typeof bgmDuckVideo==="function")bgmDuckVideo(100);
   setTimeout(function(){slot.scrollIntoView({behavior:"smooth",block:"center"});},60);
 }
+var lastLyrPointer={el:null,time:0};
+document.addEventListener("pointerdown",function(e){
+  if(e.button!=null&&e.button!==0)return;
+  var say0=e.target.closest&&e.target.closest("[data-lyr-say]");
+  if(say0){lastLyrPointer={el:say0,time:Date.now()};speakLyric(say0.getAttribute("data-lyr-say"),say0);}
+},{passive:true});
 document.addEventListener("click",function(e){
   var retry=e.target.closest&&e.target.closest("[data-lyr-retry]");
   if(retry){delete lyrCache[currentSong().title];render();return;}
   var say=e.target.closest&&e.target.closest("[data-lyr-say]");
-  if(say){var lineText=say.getAttribute("data-lyr-say");
-    if(!playSongLine(lineText,say,1))playFile(null,lineText,say);}
+  if(say&&!(say===lastLyrPointer.el&&Date.now()-lastLyrPointer.time<1500)){speakLyric(say.getAttribute("data-lyr-say"),say);}
   var jump=e.target.closest&&e.target.closest("[data-lyr-jump]");
   if(jump){
     e.preventDefault();e.stopPropagation();
@@ -4688,9 +4738,9 @@ document.addEventListener("click",function(e){
       var orig0=d.querySelector("[data-lyr-video]");
       var slot0=teach?teach.querySelector(".lyrvideo"):null;
       if(orig0&&slot0&&!slot0.hidden){
+        stopOtherAudio();
         slot0.innerHTML=lyrVideoHTML(orig0.getAttribute("data-lyr-video"),+orig0.getAttribute("data-lyr-t"),"原唱这一句");
-        if(window.bgmDuck)bgmDuck();
-        if(window.bgmResumeSoon)window.bgmResumeSoon(104000);
+        if(typeof bgmDuckVideo==="function")bgmDuckVideo(100);
         setTimeout(function(){slot0.scrollIntoView({behavior:"smooth",block:"center"});},60);
       }else if(orig0){
         toggleInlineVideo(orig0,slot0,orig0.getAttribute("data-lyr-video"),+orig0.getAttribute("data-lyr-t"),"原唱这一句");
