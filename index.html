@@ -839,6 +839,34 @@ button.pressed,.modcard.pressed,.intmod.pressed{transform:scale(.96)!important;f
 .tabs button{touch-action:manipulation}
 .glass{overflow:hidden}
 .deckopts button,.opts button{background:rgba(255,255,255,.94)}
+
+/* 无遮盖重叠：音乐条移到底部页签上方，不盖守卫文字；按钮/文字底改不透明，云朵不透字 */
+#bgmbar{position:static;display:flex;justify-content:flex-end;align-items:center;gap:6px;max-width:880px;margin:0 auto;padding:8px 14px 0}
+#bgmpanel{display:none!important}
+.g-info{background:rgba(255,255,255,.95)}
+.decknav{position:relative;z-index:2}
+.decknav .prevb{background:#ffffff}
+.decknav .mid{background:rgba(255,255,255,.94);border-radius:99px;padding:9px 6px}
+.opts,.deckopts{position:relative;z-index:2}
+.opts button,.deckopts button{background:rgba(255,255,255,.97)}
+.introchips button{background:rgba(255,255,255,.95)}
+.introex{background:rgba(255,255,255,.95)}
+.wrap{padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(max-height:920px){
+  .guardian{margin-bottom:4px}
+  .g-stage{width:62px;height:62px}
+  .bigcard{padding:12px 16px 10px;margin-top:6px}
+  .introacts{margin-top:10px}
+  .introacts button{padding:10px 14px}
+}
+
+/* 40音一屏：大字和按钮收紧，上下按钮不被页签挡 */
+#introcard{padding:8px 16px 10px}
+#introcard .prompt{font-size:64px!important;line-height:1.05;margin-top:0}
+#introcard .psub{margin-top:2px}
+#introcard .introex{margin-top:8px;padding:8px 12px}
+#introcard .introacts{margin-top:10px;gap:7px}
+#introcard .introacts button{padding:10px 14px;font-size:14px}
 </style>
 </head>
 <body>
@@ -1827,7 +1855,7 @@ function introHTML(){
   var c=sounds[introIdx];
   var mn=(typeof SOUND_MNEMONIC!=="undefined")?SOUND_MNEMONIC[c.prompt]:null;
   var rom=(c.opts&&c.ans!=null)?c.opts[c.ans]:"";
-  var html=guardianHTML("intro")+'<h2>40音 · 音变</h2><p class="note">一音一卡，点卡片跳到下一个音并自动读出来；点 🔊 重听这一音。</p>';
+  var html=guardianHTML("intro");
   html+='<div class="deckwrap"><div class="decktop"><h2>40音大卡片</h2><span class="cnt">'+(introIdx+1)+' / '+sounds.length+' · '+esc(cleanLabel(c.group||""))+'</span></div>'
     +'<div class="deckprog"><i style="width:'+Math.round((introIdx+1)/sounds.length*100)+'%"></i></div>'
     +(introDict?introDictHTML(sounds):"")
@@ -4086,7 +4114,9 @@ function bgmDuckVideo(sec){if(window.bgmDuck)bgmDuck();window.bgmResumeSoon(((se
   bar.innerHTML='<button id="bgmtoggle" type="button" aria-label="背景音乐开关，初次见面并不按计划进行" title="初次见面并不按计划进行 · 点下就播，再点暂停">🎵 播放音乐</button>'
     +'<button id="bgmhide" type="button" aria-label="收起音乐条" title="收起音乐条">收起</button>'
     +'<button id="bgmpeek" type="button" aria-label="展开音乐按钮" title="展开音乐按钮">🎵</button>';
-  document.body.appendChild(bar);
+  var wrapEl=document.querySelector(".wrap");
+  if(wrapEl&&wrapEl.parentNode)wrapEl.parentNode.insertBefore(bar,wrapEl);
+  else document.body.appendChild(bar);
   document.getElementById("bgmhide").addEventListener("click",function(){
     bar.classList.add("bgm-collapsed");bgmBtnSync();
   });
