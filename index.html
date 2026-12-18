@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- twimi build 2026-12-18e: 歌词整句/逐词/慢速用韩剧跟读同一韩语女声(pickVoice,整句.95/慢速.52/单词.85,歌词文本清洗校准)+读单词放慢.85(四十音单音不拖长)+按钮按下即触发(pointerdown,含歌词句)+全页音频互斥(claimAudio领号,旧朗读/连播/异步加载作废,四十音谐音例词等单音播完再读,连播压背景乐) -->
+<!-- twimi build 2026-12-18f: 逐模块排查(同Chang版标准:选项/翻页/消消乐/40音翻页/连播/原声按钮按下即响应FAST_TAP,切模块与兴趣翻页停旧朗读连播,连播结束恢复背景乐)+18e: 歌词整句/逐词/慢速用韩剧跟读同一韩语女声(pickVoice,整句.95/慢速.52/单词.85,歌词文本清洗校准)+读单词放慢.85(四十音单音不拖长)+按钮按下即触发(pointerdown,含歌词句)+全页音频互斥(claimAudio领号,旧朗读/连播/异步加载作废,四十音谐音例词等单音播完再读,连播压背景乐) -->
 <!-- Twimi 한국어 部署清单（仓库 chang77tonbin/twimi-korean，推 main 后 Cloudflare 自动部署）：
      仓库根目录放 index.html + aud1.js … aud33.js（共34个文件，音频分片在根目录，代码在 pages.dev/github.io 下按根目录加载，本地预览自动回退 assets/）。
      不要把 aud*.js 放进子文件夹；index.html 约4MB、aud 分片各约2-3MB，推送时可能要分批授权。
@@ -1289,7 +1289,7 @@ function playLinesSeq(lines,btn,rate){
     var i=0;
     function next(){
       if(myToken!==playToken)return;
-      if(i>=lines.length){window.__seqPlaying=false;stopMark();return;}
+      if(i>=lines.length){window.__seqPlaying=false;stopMark();if(window.bgmResumeSoon)bgmResumeSoon(900);return;}
       if(window.bgmDuck)bgmDuck();
       var text=lines[i][1];i++;
       if(isDramaLine(text)){speakFallback(text,btn,rate,function(){setTimeout(next,180);},true);return;}
@@ -1419,6 +1419,25 @@ document.addEventListener("pointerdown",function(e){
   var b=e.target.closest?e.target.closest("[data-play],[data-speak],[data-std-say],[data-slow-say]"):null;
   if(b&&!b.disabled)audioBtnPlay(b);
 },{passive:true});
+/* 逐模块按钮延迟排查（同 Chang 版 FAST_TAP）：选项/翻页/消消乐块/40音翻页/
+   句子与消消乐选项/连播/原声/原唱视频/谐音翻页，手指落下就响应，不等抬起的 click；
+   随后的真实 click 用 suppressFastClick 吞掉防重复触发。 */
+var FAST_TAP_SEL="[data-deck-opt],[data-deck-next],[data-deck-prev],[data-deck-giveup],[data-interest-tab],[data-interest-home],[data-interest-prev],[data-interest-next],[data-tile],[data-intro-prev],[data-intro-next],[data-opt],[data-quiz-opt],[data-quiz-next],[data-clip-say-all],[data-line-seek],[data-seg-play],[data-lyr-video],[data-song-video],[data-mn-prev],[data-mn-next],[data-mn-replay]";
+var lastFastTap={btn:null,time:0},fastClicking=false;
+document.addEventListener("pointerdown",function(e){
+  if(e.button!=null&&e.button!==0)return;
+  var b=e.target.closest?e.target.closest(FAST_TAP_SEL):null;
+  if(!b||b.disabled)return;
+  lastFastTap={btn:b,time:Date.now()};
+  fastClicking=true;
+  try{b.click();}catch(err){}
+  fastClicking=false;
+},{passive:true});
+function suppressFastClick(t){
+  if(fastClicking)return false;
+  try{var b=t&&t.closest?t.closest(FAST_TAP_SEL):null;
+  return !!(b&&b===lastFastTap.btn&&Date.now()-lastFastTap.time<1500);}catch(e){return false;}
+}
 document.addEventListener("mouseover",function(e){
   var b=e.target.closest?e.target.closest("[data-play],[data-speak],[data-std-say],[data-slow-say]"):null;
   if(b&&!b._warmed&&warmAllowed()){b._warmed=1;warmBtn(b,false);}
@@ -1472,6 +1491,9 @@ function renderTabs(){
 }
 function switchTab(b){
   var next=b.getAttribute("data-tab");
+  /* 切模块先停旧朗读/连播/预录，不串到下一个模块和新声音重叠 */
+  window.__mnSeq=(window.__mnSeq||0)+1;
+  if(typeof stopOtherAudio==="function")stopOtherAudio();
   document.querySelectorAll(".popwrap,.sheetwrap,.writewrap,.mnsheet,.vidsheet").forEach(function(el){el.remove();});
   if(deck){deck.sheet=false;deck.pop=false;}
   if(next==="riize"&&view!=="riize"&&typeof interestTab!=="undefined")interestTab=null;
@@ -2660,6 +2682,7 @@ function riizeHTML(){
   return html;
 }
 function interestGo(idx){
+  if(typeof stopOtherAudio==="function")stopOtherAudio();
   var deck=interestDeck(interestTab);
   interestIdx=idx>=deck.length?0:Math.max(0,idx);
   scoreResult=null;
@@ -3575,6 +3598,7 @@ function openMnemonic(c){
     +'<button data-mn-next="1" '+(idx>=sounds.length-1?"disabled":"")+'>下一个音</button>'
     +'<button data-close-mn="1">关掉</button></div></div>';
   sheet.addEventListener("click",function(e){
+    if(typeof suppressFastClick==="function"&&suppressFastClick(e.target))return;
     if(e.target===sheet||e.target.closest("[data-close-mn]")){window.__mnSeq=(window.__mnSeq||0)+1;stopOtherAudio();sheet.remove();return;}
     if(e.target.closest("[data-mn-replay]")){openMnemonic(c);return;}
     if(e.target.closest("[data-mn-prev]")&&idx>0){openMnemonic(sounds[idx-1]);return;}
@@ -4022,6 +4046,7 @@ function render(){
 document.getElementById("app").addEventListener("click",function(e){
   var t=e.target;
   if(suppressAudioClick(t))return;
+  if(suppressFastClick(t))return;
   if(suppressReadClick(t))return;
   if(t.closest("[data-save-export]")){exportSaveCode();return;}
   if(t.closest("[data-save-download]")){downloadSave();return;}
@@ -4040,7 +4065,7 @@ document.getElementById("app").addEventListener("click",function(e){
   if(t.closest("[data-drill-exit]")){exitDrill(false);return;}
   if(t.closest("[data-drill-again]")&&drill){startDrill(drill.all,drill.title,drill.mode,drill.stage);return;}
   var go=t.closest("[data-goto]");
-  if(go){view=go.getAttribute("data-goto");session=null;match=null;drill=null;render();window.scrollTo(0,0);return;}
+  if(go){stopOtherAudio();view=go.getAttribute("data-goto");session=null;match=null;drill=null;render();window.scrollTo(0,0);return;}
   var slow=t.closest("[data-slow-say]");
   if(slow){audioBtnPlay(slow);return;}
   if(t.closest("[data-clip-zh]")){clipZhOff=!clipZhOff;render();return;}
@@ -4069,8 +4094,8 @@ document.getElementById("app").addEventListener("click",function(e){
   var yon=t.closest("[data-yonsei]");
   if(yon){var yp=document.getElementById("yonseiplayer");if(yp){stopOtherAudio();if(typeof bgmDuckVideo==="function")bgmDuckVideo(100);yp.innerHTML='<iframe src="https://player.bilibili.com/player.html?bvid=BV1UL411v7GT&page='+yon.getAttribute("data-yonsei")+'&high_quality=1&autoplay=1&danmaku=0" allowfullscreen scrolling="no" frameborder="0" title="延世四十音真人老师带读"></iframe>';yp.scrollIntoView({behavior:"smooth",block:"center"});}return;}
   var itab=t.closest("[data-interest-tab]");
-  if(itab){interestTab=itab.getAttribute("data-interest-tab");interestIdx=(store.pos&&store.pos["interest-"+interestTab])||0;scoreResult=null;render();window.scrollTo(0,0);return;}
-  if(t.closest("[data-interest-home]")){interestTab=null;scoreResult=null;render();window.scrollTo(0,0);return;}
+  if(itab){stopOtherAudio();interestTab=itab.getAttribute("data-interest-tab");interestIdx=(store.pos&&store.pos["interest-"+interestTab])||0;scoreResult=null;render();window.scrollTo(0,0);return;}
+  if(t.closest("[data-interest-home]")){stopOtherAudio();interestTab=null;scoreResult=null;render();window.scrollTo(0,0);return;}
   if(t.closest("[data-interest-next]")){interestGo(interestIdx+1);return;}
   if(t.closest("[data-interest-prev]")){if(interestIdx>0)interestGo(interestIdx-1);return;}
   var ijump=t.closest("[data-interest-jump]");if(ijump){interestGo(+ijump.getAttribute("data-interest-jump"));return;}
@@ -4643,6 +4668,7 @@ function songPageHTML(){
 document.addEventListener("change",function(e){
   var sel=e.target.closest&&e.target.closest("[data-song-title]");
   if(sel){
+    if(typeof stopOtherAudio==="function")stopOtherAudio();
     songSelTitle=sel.value;openLyrText="";scoreResult=null;
     var deck=interestDeck("riize");
     for(var i=0;i<deck.length;i++)if(deck[i].group===songSelTitle){interestIdx=i;break;}
@@ -4719,6 +4745,7 @@ document.addEventListener("pointerdown",function(e){
   if(say0){lastLyrPointer={el:say0,time:Date.now()};speakLyric(say0.getAttribute("data-lyr-say"),say0);}
 },{passive:true});
 document.addEventListener("click",function(e){
+  if(typeof suppressFastClick==="function"&&suppressFastClick(e.target))return;
   var retry=e.target.closest&&e.target.closest("[data-lyr-retry]");
   if(retry){delete lyrCache[currentSong().title];render();return;}
   var say=e.target.closest&&e.target.closest("[data-lyr-say]");
