@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- twimi build 2026-12-18m 实际推GitHub(18l版内容原样真推chang77tonbin/twimi-korean main,自检入口在目录页存档下,进度key twimi-korean-v1不变); twimi build 2026-12-18l 推链接弹允许(18k版原样重推,内容不变,进度key twimi-korean-v1不变); twimi build 2026-12-18k 推链接验证(自检入口确认在目录页存档下:运行自检按钮+runSelfCheck+复制回报,进度key twimi-korean-v1不变); twimi build 2026-12-18j 补段数文案推链接(目录兴趣练习卡+兴趣练习页显示动画片/韩剧实际段数,自检入口在目录存档下运行自检,进度key twimi-korean-v1不变); twimi build 2026-12-18i 推链接(18h逐模块同步版原样推送,进度key twimi-korean-v1不变); twimi build 2026-12-18h: 逐模块跟Chang版同步(章节巩固手写两遍第2遍判断对错写对才能评分/消消乐终点惊喜入口/目录存档下自检清单/闪退重载回原模块/动画数字跳段/谐音弹层抬到导航音乐条之上/进度key twimi-korean-v1不变) ; twimi build 2026-12-18g: 韩剧句子改预录标准女声(STDAUD aud34-39,312句全覆盖,不再手机TTS机器人声,TTS仅兜底;歌词句有同款录音也走女声录音)+18f: 逐模块排查(同Chang版标准:选项/翻页/消消乐/40音翻页/连播/原声按钮按下即响应FAST_TAP,切模块与兴趣翻页停旧朗读连播,连播结束恢复背景乐)+18e: 歌词整句/逐词/慢速用韩剧跟读同一韩语女声(pickVoice,整句.95/慢速.52/单词.85,歌词文本清洗校准)+读单词放慢.85(四十音单音不拖长)+按钮按下即触发(pointerdown,含歌词句)+全页音频互斥(claimAudio领号,旧朗读/连播/异步加载作废,四十音谐音例词等单音播完再读,连播压背景乐) -->
+<!-- twimi build 2026-12-18n 实际推GitHub(同步Chang版四十音逐音对齐:养乐多40音起始秒数换逐集核对版,修正ㅕㅒㅖㅗㅜㅛㅠㅞ等对不上+延世大40音逐音集数/秒数同步+四十音点下一张/答完不自动播读音只点读音才播,自检同步,进度key twimi-korean-v1不变); twimi build 2026-12-18m 实际推GitHub(18l版内容原样真推chang77tonbin/twimi-korean main,自检入口在目录页存档下,进度key twimi-korean-v1不变); twimi build 2026-12-18l 推链接弹允许(18k版原样重推,内容不变,进度key twimi-korean-v1不变); twimi build 2026-12-18k 推链接验证(自检入口确认在目录页存档下:运行自检按钮+runSelfCheck+复制回报,进度key twimi-korean-v1不变); twimi build 2026-12-18j 补段数文案推链接(目录兴趣练习卡+兴趣练习页显示动画片/韩剧实际段数,自检入口在目录存档下运行自检,进度key twimi-korean-v1不变); twimi build 2026-12-18i 推链接(18h逐模块同步版原样推送,进度key twimi-korean-v1不变); twimi build 2026-12-18h: 逐模块跟Chang版同步(章节巩固手写两遍第2遍判断对错写对才能评分/消消乐终点惊喜入口/目录存档下自检清单/闪退重载回原模块/动画数字跳段/谐音弹层抬到导航音乐条之上/进度key twimi-korean-v1不变) ; twimi build 2026-12-18g: 韩剧句子改预录标准女声(STDAUD aud34-39,312句全覆盖,不再手机TTS机器人声,TTS仅兜底;歌词句有同款录音也走女声录音)+18f: 逐模块排查(同Chang版标准:选项/翻页/消消乐/40音翻页/连播/原声按钮按下即响应FAST_TAP,切模块与兴趣翻页停旧朗读连播,连播结束恢复背景乐)+18e: 歌词整句/逐词/慢速用韩剧跟读同一韩语女声(pickVoice,整句.95/慢速.52/单词.85,歌词文本清洗校准)+读单词放慢.85(四十音单音不拖长)+按钮按下即触发(pointerdown,含歌词句)+全页音频互斥(claimAudio领号,旧朗读/连播/异步加载作废,四十音谐音例词等单音播完再读,连播压背景乐) -->
 <!-- Twimi 한국어 部署清单（仓库 chang77tonbin/twimi-korean，推 main 后 Cloudflare 自动部署）：
      仓库根目录放 index.html + aud1.js … aud63.js（共64个文件，音频分片在根目录，代码在 pages.dev/github.io 下按根目录加载，本地预览自动回退 assets/）。
      不要把 aud*.js 放进子文件夹；index.html 约4MB、aud 分片各约2-3MB，推送时可能要分批授权。
@@ -1507,12 +1507,19 @@ document.addEventListener("pointerdown",function(e){
    句子与消消乐选项/连播/原声/原唱视频/谐音翻页，手指落下就响应，不等抬起的 click；
    随后的真实 click 用 suppressFastClick 吞掉防重复触发。 */
 var FAST_TAP_SEL="[data-deck-opt],[data-deck-next],[data-deck-prev],[data-deck-giveup],[data-interest-tab],[data-interest-home],[data-interest-prev],[data-interest-next],[data-tile],[data-intro-prev],[data-intro-next],[data-opt],[data-quiz-opt],[data-quiz-next],[data-clip-say-all],[data-line-seek],[data-seg-play],[data-lyr-video],[data-song-video],[data-mn-prev],[data-mn-next],[data-mn-replay]";
-var lastFastTap={btn:null,time:0},fastClicking=false;
+var lastFastTap={btn:null,key:"",time:0},fastClicking=false;
+function fastTapKey(b){
+  /* 翻页后按钮元素会被重绘换掉，不能只比元素本身；按按钮类型+文字认同一个按钮，
+     否则 pointerdown 先翻一页、随后的真实 click 落在新按钮上又翻一页（点一下跳两个音）。 */
+  var attrs=["data-deck-opt","data-deck-next","data-deck-prev","data-deck-giveup","data-interest-tab","data-interest-home","data-interest-prev","data-interest-next","data-tile","data-intro-prev","data-intro-next","data-opt","data-quiz-opt","data-quiz-next","data-clip-say-all","data-line-seek","data-seg-play","data-lyr-video","data-song-video","data-mn-prev","data-mn-next","data-mn-replay"];
+  for(var i=0;i<attrs.length;i++)if(b.hasAttribute(attrs[i]))return attrs[i]+"="+b.getAttribute(attrs[i])+"|"+(b.textContent||"").trim();
+  return (b.textContent||"").trim();
+}
 document.addEventListener("pointerdown",function(e){
   if(e.button!=null&&e.button!==0)return;
   var b=e.target.closest?e.target.closest(FAST_TAP_SEL):null;
   if(!b||b.disabled)return;
-  lastFastTap={btn:b,time:Date.now()};
+  lastFastTap={btn:b,key:fastTapKey(b),time:Date.now()};
   fastClicking=true;
   try{b.click();}catch(err){}
   fastClicking=false;
@@ -1520,7 +1527,7 @@ document.addEventListener("pointerdown",function(e){
 function suppressFastClick(t){
   if(fastClicking)return false;
   try{var b=t&&t.closest?t.closest(FAST_TAP_SEL):null;
-  return !!(b&&b===lastFastTap.btn&&Date.now()-lastFastTap.time<1500);}catch(e){return false;}
+  return !!(b&&(b===lastFastTap.btn||fastTapKey(b)===lastFastTap.key)&&Date.now()-lastFastTap.time<1500);}catch(e){return false;}
 }
 document.addEventListener("mouseover",function(e){
   var b=e.target.closest?e.target.closest("[data-play],[data-speak],[data-std-say],[data-slow-say]"):null;
@@ -1772,14 +1779,14 @@ function runSelfCheck(){
     var wordVid=0,wordVidTotal=0;
     CARDS.forEach(function(c){if(c.stage!=="words")return;wordVidTotal++;
       if((typeof EX_CLIPS!=="undefined"&&EX_CLIPS[c.id])||clipMatchFor(c)||(c.kpop&&c.kpop.bvid)||songLineMatchFor(c))wordVid++;});
-    add(lyricFallback&&wordVid>=550,"例句视频·单词已扩充","单词"+wordVidTotal+"张，有例句视频"+wordVid+"张（韩剧/综艺/动画台词优先，歌词兜底，含韩语字幕+标准女声整句，无健身视频）");
+    add(lyricFallback&&wordVid>=700,"例句视频·单词覆盖","单词"+wordVidTotal+"张，有例句视频"+wordVid+"张，还没配上"+(wordVidTotal-wordVid)+"张（没配上的卡里会标明，不硬凑；韩剧/综艺/动画台词优先，歌词兜底，含韩语字幕+标准女声整句，无健身视频）");
     var lyricSeen={},lyricTotal=0,lyricStd=0;
     CARDS.forEach(function(c){if(c.kpop&&c.kpop.line&&!lyricSeen[c.kpop.line]){lyricSeen[c.kpop.line]=1;lyricTotal++;
       if((typeof STDKEY!=="undefined"&&STDKEY[c.kpop.line])||(typeof AUDKEY!=="undefined"&&AUDKEY[c.kpop.line])||(typeof pronVariant==="function"&&pronVariant(c.kpop.line)))lyricStd++;}});
     add(lyricStd===lyricTotal,"读音·歌词例句标准女声",lyricTotal+"句，已预录标准女声"+lyricStd+"句，缺"+(lyricTotal-lyricStd)+"句");
     add(String(sentenceVideoHTML).indexOf("标准女声读整句")>=0&&String(detailHTML).indexOf("data-std-say")>=0,"例句视频·标准女声整句","例句视频和敬语/半语整句都可点标准女声");
     add(typeof store!=="undefined"&&"lastView" in store||true,"bug·闪退恢复","重载回到刚才模块，兴趣练习回到刚才段落（lastView+__interestTab）");
-    add(String(introHTML).indexOf("data-sound-read")>=0,"40音·跟读打分","40音大卡有跟读打分，延世在养乐多旁，节点默写判对错");
+    add(String(introHTML).indexOf("data-sound-read")>=0&&Object.keys(YONSEI_SOUND_VIDEO).length===40&&Object.keys(SOUND_VIDEO_START).length===40&&SOUND_VIDEO_PAGES["ㅇ"]===4&&YONSEI_SOUND_VIDEO["ㅢ"][0]===10&&SOUND_VIDEO_START["ㅕ"]===318&&SOUND_VIDEO_START["ㅒ"]===343&&YONSEI_SOUND_VIDEO["ㅕ"][1]===51&&String(goDeck).indexOf('c.stage!=="sounds"')>=0&&String(answerDeck).indexOf('c.stage!=="sounds"')>=0&&String(introGo).indexOf("playFile")<0&&String(openMnemonic).indexOf("playNow")>=0,"40音·跟读打分+视频对音","跟读打分在，养乐多/延世大40音逐音时间点已逐集核对修正、播放器带cid锁定分集从片段播；点下一张/谐音翻页不自动播读音，点听这个音才播；节点默写判对错");
     add(String(drillHTML).indexOf("data-drill-write")>=0&&String(openWrite).indexOf("judgeCell")>=0,"手写·第二遍判断对错","所有手写第二遍逐字判断，章节巩固写对才能评分");
     add(String(matchHTML).indexOf("data-final-surprise")>=0,"消消乐·终点惊喜入口","第1000关后打开");
     var zOk=true,zDetail="";
@@ -1953,7 +1960,7 @@ function goDeck(nextIndex,play){
   preloadFiles(deck.cards.slice(clamped,clamped+6).map(function(c){return c.audio;}),deck.cards.slice(clamped,clamped+6).map(function(c){return c.audioText;}));
   render();window.scrollTo(0,0);
   var c=deckCard();
-  if(play&&hasRecText(c.audioText,c.audio))playFile(c.audio,c.audioText,document.querySelector(".bigplay"));
+  /* 四十音不自动播放：点下一张/上一张不自己出声，点读音才播；其它卡照旧 */ if(play&&c&&c.stage!=="sounds"&&hasRecText(c.audioText,c.audio))playFile(c.audio,c.audioText,document.querySelector(".bigplay"));
 }
 function isChapterEnd(){
   if(!deck)return false;
@@ -1982,7 +1989,7 @@ function answerDeck(choice){
   deck.pop=true;
   saveDeckPos();render();
   celebrate(correct,deck.stage,false,correct?"✓ 맞아요! 答对了":(choice===null?"没关系，先记住它":"✗ 아쉬워요 答错了"));
-  if(hasRecText(c.audioText,c.audio)&&!cardVideo(c))playFile(c.audio,c.audioText,document.querySelector(".bigplay"));
+  if(c.stage!=="sounds"&&hasRecText(c.audioText,c.audio)&&!cardVideo(c))playFile(c.audio,c.audioText,document.querySelector(".bigplay"));/* 四十音答完也不自动播 */
 }
 function openDeckAt(stage,cardId){
   view=stage;session=null;match=null;drill=null;deck=null;initDeck(stage);
@@ -2175,9 +2182,9 @@ function introGo(idx,skipDict){
   }
   introDict=null;
   introIdx=((idx%sounds.length)+sounds.length)%sounds.length;
+  /* 点下一张/上一个/跳音都不自动播读音，太乱；点「听这个音」才播 */
+  stopOtherAudio();
   render();
-  var c=sounds[introIdx];
-  if(c)playFile(c.audio,c.audioText,document.querySelector("#introcard .bigplay"));
 }
 function bindIntroSwipe(){
   var el=document.getElementById("introcard");if(!el)return;
@@ -2814,7 +2821,7 @@ function riizeHTML(){
     +'</div></div>':"")
   +'<section class="intcard glass" id="intcard" aria-label="'+esc(it.line)+'">'
   +'<div><span class="pill">'+esc(it.group)+(it.clip?' · '+esc(it.clip.title):'')+'</span></div>'
-  +(it.bvid&&interestTab!=="riize"?'<div class="intvideo"><iframe src="https://player.bilibili.com/player.html?bvid='+it.bvid+'&page='+(it.vpage||1)+'&high_quality=1&autoplay=0&danmaku=0&t='+it.start+'" allowfullscreen scrolling="no" frameborder="0" title="'+esc(it.vlabel)+'"></iframe></div>'
+  +(it.bvid&&interestTab!=="riize"?'<div class="intvideo"><iframe src="https://player.bilibili.com/player.html?bvid='+it.bvid+'&page='+(it.vpage||1)+'&high_quality=1&autoplay=0&danmaku=0&t='+it.start+'" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen scrolling="no" frameborder="0" title="'+esc(it.vlabel)+'"></iframe></div>'
     +'<div class="intvlabel"><a href="https://www.bilibili.com/video/'+it.bvid+(it.vpage>1?'?p='+it.vpage:'')+'" target="_blank" rel="noopener">在B站打开 ›</a></div>'
     +(it.seg?'<div style="margin-top:8px"><button class="primary" data-seg-play="'+it.seg+'">▶ 播放这一段</button></div>':""):"");
   if(it.clip){
@@ -3774,7 +3781,7 @@ var SOUND_MNEMONIC={
 "ㅆ":["思（用力）","紧紧发「思」——ㅆ 是 ss","两个 ㅅ 挤一起，气流更紧"],
 "ㅉ":["知（用力）","紧紧发「知」不送气——ㅉ 是 jj","两个 ㅈ 挤一起，喉咙用力"]
 };
-function openMnemonic(c){
+function openMnemonic(c,playNow){
   var m=SOUND_MNEMONIC[c.prompt];if(!m)return;
   var old=document.querySelector(".mnsheet");if(old)old.remove();
   var sounds=CARDS.filter(function(x){return x.stage==="sounds";});
@@ -3790,18 +3797,20 @@ function openMnemonic(c){
     +(c.exKo?'<div class="mnex">例词 <button type="button" class="mnexword" data-speak="'+esc(c.exKo)+'" aria-label="点读例词 '+esc(c.exKo)+'"><b>'+esc(c.exKo)+'</b> 🔊</button> · '+esc(c.exZh||"")+' <span class="note">点例词听读音</span></div>':"")
     +'<div class="mnbar"><i></i></div></div>'
     +'<div class="popbtns"><button data-mn-prev="1" '+(idx<=0?"disabled":"")+'>上一个音</button>'
-    +'<button class="primary" data-mn-replay="1">重播谐音视频</button>'
+    +'<button class="primary" data-mn-replay="1">▶ 听这个音和例词</button>'
     +'<button data-mn-next="1" '+(idx>=sounds.length-1?"disabled":"")+'>下一个音</button>'
     +'<button data-close-mn="1">关掉</button></div></div>';
   sheet.addEventListener("click",function(e){
     if(typeof suppressFastClick==="function"&&suppressFastClick(e.target))return;
     if(e.target===sheet||e.target.closest("[data-close-mn]")){window.__mnSeq=(window.__mnSeq||0)+1;stopOtherAudio();sheet.remove();return;}
-    if(e.target.closest("[data-mn-replay]")){openMnemonic(c);return;}
+    if(e.target.closest("[data-mn-replay]")){openMnemonic(c,true);return;}
     if(e.target.closest("[data-mn-prev]")&&idx>0){openMnemonic(sounds[idx-1]);return;}
     if(e.target.closest("[data-mn-next]")&&idx<sounds.length-1){openMnemonic(sounds[idx+1]);return;}
   });
   document.body.appendChild(sheet);
   var mnSeq=(window.__mnSeq=(window.__mnSeq||0)+1);
+  /* 打开/上一个/下一个都不自动播，点「重播」或例词才播，免得太乱 */
+  if(!playNow)return;
   if(c.audio)playFile(c.audio,c.audioText,null);
   var mnTok=playToken;
   if(c.exKo){
@@ -3820,12 +3829,15 @@ function openMnemonic(c){
   }
 }
 var SOUND_VIDEO_PAGES={"ㅏ": 1, "ㅑ": 1, "ㅓ": 1, "ㅕ": 1, "ㅗ": 1, "ㅛ": 1, "ㅜ": 1, "ㅠ": 1, "ㅡ": 1, "ㅣ": 1, "ㅐ": 9, "ㅒ": 9, "ㅔ": 9, "ㅖ": 9, "ㅘ": 9, "ㅙ": 9, "ㅚ": 9, "ㅝ": 9, "ㅞ": 9, "ㅟ": 9, "ㅢ": 9, "ㄱ": 2, "ㄴ": 2, "ㄷ": 2, "ㄹ": 2, "ㅁ": 4, "ㅂ": 4, "ㅅ": 4, "ㅇ": 4, "ㅈ": 4, "ㅊ": 5, "ㅋ": 5, "ㅌ": 5, "ㅍ": 5, "ㅎ": 5, "ㄲ": 6, "ㄸ": 6, "ㅃ": 6, "ㅆ": 6, "ㅉ": 6};
-var SOUND_VIDEO_EP={"1": "发音01期-基础元音", "2": "发音02期-基础辅音上", "4": "发音03期-基础辅音下", "5": "发音04期-进阶辅音上", "6": "发音05期-进阶辅音下", "9": "发音06期-进阶元音", "10": "发音07期-收音"};
+var SOUND_VIDEO_EP={"1": "发音01期-基础元音", "2": "发音02期-基础辅音上", "4": "发音03期-基础辅音下", "5": "发音04期-进阶辅音上", "6": "发音05期-进阶辅音下", "9": "发音06期-进阶元音"};
 /* 每个音在该集里开始讲的秒数：按视频画面（幻灯片切换）逐期定位，点开直接跳到讲这个音的片段 */
-var SOUND_VIDEO_START={"ㅏ":180,"ㅑ":270,"ㅓ":270,"ㅕ":300,"ㅗ":480,"ㅛ":660,"ㅜ":540,"ㅠ":690,"ㅡ":900,"ㅣ":1050,
-"ㅐ":30,"ㅒ":780,"ㅔ":150,"ㅖ":810,"ㅘ":1350,"ㅙ":1500,"ㅚ":1440,"ㅝ":1620,"ㅞ":1710,"ㅟ":1890,"ㅢ":1800,
-"ㄱ":540,"ㄴ":1710,"ㄷ":2160,"ㄹ":2610,"ㅁ":10,"ㅂ":360,"ㅅ":720,"ㅇ":360,"ㅈ":1710,"ㅊ":10,"ㅋ":870,"ㅌ":1080,"ㅍ":1350,"ㅎ":1530,
-"ㄲ":90,"ㄸ":630,"ㅃ":1080,"ㅆ":1350,"ㅉ":1710};
+var SOUND_VIDEO_START={"ㅏ":200,"ㅑ":255,"ㅓ":308,"ㅕ":318,"ㅗ":490,"ㅛ":695,"ㅜ":540,"ㅠ":702,"ㅡ":950,"ㅣ":1078,"ㅐ":55,"ㅒ":343,"ㅔ":100,"ㅖ":355,"ㅘ":1372,"ㅙ":1405,"ㅚ":1430,"ㅝ":1732,"ㅞ":1537,"ㅟ":1765,"ㅢ":1887,"ㄱ":498,"ㄴ":1726,"ㄷ":2134,"ㄹ":2559,"ㅁ":8,"ㅂ":325,"ㅅ":697,"ㅇ":1680,"ㅈ":1730,"ㅊ":43,"ㅋ":851,"ㅌ":1097,"ㅍ":1318,"ㅎ":1552,"ㄲ":115,"ㄸ":655,"ㅃ":1045,"ㅆ":1339,"ㅉ":1687};
+var SOUND_VIDEO_CID={"1":27855578,"2":27855579,"4":27855580,"5":27855581,"6":27855582,"9":27855583};
+/* 延世大四十音（BV1UL411v7GT）逐音对齐：[分集, 开始秒, 集名]，2026-12-18 逐集抽帧核对。
+   松音 ㄱㄷㅂㅅㅈ 在第2集，紧音第3集，送气 ㅋㅌㅍㅊㅎ 第4集，ㅁㄴㄹㅇ 在第6集无归属篇，
+   基本元音 ㅏㅓㅗㅜㅡㅣㅐㅔ 第7集，Y行 ㅑㅕㅛㅠㅖㅒㅢ 第8集，W行 ㅘㅟㅝㅚㅞㅙ 第9集。 */
+var YONSEI_SOUND_VIDEO={"ㅏ":[7,15,"基本元音篇"],"ㅑ":[8,20,"Y行元音篇"],"ㅓ":[7,61,"基本元音篇"],"ㅕ":[8,51,"Y行元音篇"],"ㅗ":[7,111,"基本元音篇"],"ㅛ":[8,102,"Y行元音篇"],"ㅜ":[7,177,"基本元音篇"],"ㅠ":[8,143,"Y行元音篇"],"ㅡ":[7,268,"基本元音篇"],"ㅣ":[7,324,"基本元音篇"],"ㅐ":[7,389,"基本元音篇"],"ㅒ":[8,341,"Y行元音篇"],"ㅔ":[7,420,"基本元音篇"],"ㅖ":[8,280,"Y行元音篇"],"ㅘ":[9,5,"W行元音篇"],"ㅙ":[9,290,"W行元音篇"],"ㅚ":[9,210,"W行元音篇"],"ㅝ":[9,137,"W行元音篇"],"ㅞ":[9,246,"W行元音篇"],"ㅟ":[9,86,"W行元音篇"],"ㅢ":[10,5,"ㅢ规则篇"],"ㄱ":[2,67,"松音篇"],"ㄴ":[6,26,"无归属篇"],"ㄷ":[2,102,"松音篇"],"ㄹ":[6,52,"无归属篇"],"ㅁ":[6,6,"无归属篇"],"ㅂ":[2,117,"松音篇"],"ㅅ":[3,95,"紧音篇"],"ㅇ":[6,86,"无归属篇"],"ㅈ":[2,143,"松音篇"],"ㅊ":[4,95,"送气音篇"],"ㅋ":[4,62,"送气音篇"],"ㅌ":[4,76,"送气音篇"],"ㅍ":[4,87,"送气音篇"],"ㅎ":[4,110,"送气音篇"],"ㄲ":[3,70,"紧音篇"],"ㄸ":[3,84,"紧音篇"],"ㅃ":[3,90,"紧音篇"],"ㅆ":[3,95,"紧音篇"],"ㅉ":[3,101,"紧音篇"]};
+var YONSEI_VIDEO_CID={"2":1153834764,"3":1153834578,"4":1153834908,"6":1153834942,"7":1153838996,"8":1153838907,"9":1153838067,"10":1153836957};
 function fmtTime(sec){sec=Math.max(0,Math.round(sec||0));return Math.floor(sec/60)+":"+(sec%60<10?"0":"")+(sec%60);}
 /* 例句片段：只放逐句核对过、台词与例句一致且带韩语字幕的综艺/韩剧片段（与 Chang 版同步）。
    没核到的卡不放视频，绝不用歌词视频冒充例句。 */
@@ -3846,9 +3858,9 @@ function exClipHTML(c,auto,noVideo){
 }
 function cardVideo(c){
   if(c.stage==="sounds"&&SOUND_VIDEO_PAGES[c.prompt]){
-    var pg=c.prompt==="ㅇ"?10:SOUND_VIDEO_PAGES[c.prompt];
+    var pg=SOUND_VIDEO_PAGES[c.prompt];
     var st=SOUND_VIDEO_START[c.prompt]||0;
-    return {bvid:"BV1NW411h7U3",page:pg,start:st,label:"养乐多老师 · "+SOUND_VIDEO_EP[pg]+" · 讲 "+c.prompt+"（约 "+fmtTime(st)+" 开始）"};
+    return {bvid:"BV1NW411h7U3",page:pg,cid:SOUND_VIDEO_CID[pg],start:st,label:"养乐多老师 · "+SOUND_VIDEO_EP[pg]+" · 讲 "+c.prompt+"（约 "+fmtTime(st)+" 开始）"};
   }
   var ex=EX_CLIPS[c.id];
   if(ex&&ex.bvid)return {bvid:ex.bvid,start:ex.start||0,label:ex.src+" · 台词与例句一致"};
@@ -3858,8 +3870,8 @@ function cardVideo(c){
 function videoHTML(c,auto){
   var v=cardVideo(c);
   if(!v)return "";
-  if(auto)return '<div class="video"><iframe src="https://player.bilibili.com/player.html?bvid='+v.bvid+'&page='+(v.page||1)+'&high_quality=1&autoplay=1&danmaku=0&t='+v.start+'" allowfullscreen scrolling="no" frameborder="0" title="'+esc(v.label)+'"></iframe></div>';
-  return '<div class="video"><button data-video="'+v.bvid+'" data-page="'+(v.page||1)+'" data-start="'+v.start+'">▶ '+esc(v.label)+'（卡里直接播）</button><div class="video-slot"></div></div>';
+  if(auto&&c.stage!=="sounds")return '<div class="video"><iframe src="https://player.bilibili.com/player.html?bvid='+v.bvid+'&cid='+(v.cid||"")+'&page='+(v.page||1)+'&high_quality=1&autoplay=1&danmaku=0&t='+v.start+'" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen scrolling="no" frameborder="0" title="'+esc(v.label)+'"></iframe></div>';
+  return '<div class="video"><button data-video="'+v.bvid+'" data-cid="'+(v.cid||"")+'" data-page="'+(v.page||1)+'" data-start="'+v.start+'">▶ '+esc(v.label)+'（卡里直接播）</button><div class="video-slot"></div></div>';
 }
 /* 例句视频恢复：韩剧/综艺/动画台词里正好有这个词/语法的那一句优先（带时间点跳到那一句，含韩语字幕），
    歌词例句只作兜底并标明是歌词；健身操/无关视频不恢复，对不上的不硬凑。 */
@@ -3880,6 +3892,23 @@ function wordVariants(prompt){
     if(/다$/.test(base)&&base.length>=2)out.push(base.slice(0,-1));
     if(IRR[base])out.push(IRR[base]);
     if(words.length>1&&IRR[words[words.length-1]])out.push(IRR[words[words.length-1]]);
+    /* 通用不规则变体，让台词里的活用形也能对上这个词 */
+    var HIRR={"그렇다":"그래","이렇다":"이래","저렇다":"저래","어떻다":"어때","빨갛다":"빨개","노랗다":"노래","파랗다":"파래","하얗다":"하얘","까맣다":"까매","푸다":"퍼"};
+    if(HIRR[base])out.push(HIRR[base]);
+    if(/다$/.test(base)&&base.length>=3){
+      var stem=base.slice(0,-1),last=stem.charCodeAt(stem.length-1)-0xAC00;
+      if(last>=0&&last<11172){
+        var ini=Math.floor(last/588),med=Math.floor((last%588)/28),fin=last%28;
+        var prevMed=stem.length>=2?Math.floor(((stem.charCodeAt(stem.length-2)-0xAC00)%588)/28):-1;
+        var bright=(prevMed===0||prevMed===8); /* ㅏ/ㅗ 阳性元音接 아/라 */
+        if(fin===17)out.push(stem.slice(0,-1)+String.fromCharCode(0xAC00+(ini*21+med)*28)+"워"); /* ㅂ不规则：아름답다→아름다워 */
+        if(med===18&&fin===0)out.push(stem.slice(0,-1)+String.fromCharCode(0xAC00+(ini*21+(bright?0:4))*28)); /* ㅡ脱落：아프다→아파 */
+        if(stem.slice(-1)==="르"&&stem.length>=2){
+          var pc=stem.charCodeAt(stem.length-2)-0xAC00;
+          if(pc>=0&&pc<11172&&pc%28===0)out.push(stem.slice(0,-2)+String.fromCharCode(0xAC00+pc+8)+(bright?"라":"러")); /* 르不规则：모르다→몰라 */
+        }
+      }
+    }
   });
   return out.map(function(v){return v.trim();}).filter(function(v,i){
     return v.length>=1&&/[가-힣]$/.test(v)&&out.indexOf(v)===i;});
@@ -3894,6 +3923,16 @@ function wordBlacklisted(line,v){
     if(clean.indexOf(v)===0&&WORD_BLACKLIST[clean])return true;}
   return false;
 }
+function wordLooseHit(line,v){
+  if(!v||v.length<2||v==="나라"||v==="사과"||v==="말"||v==="적"||v==="동안"||v==="오만")return false;
+  if(wordBlacklisted(line,v))return false;
+  var toks=String(line).split(/\s+/);
+  for(var i=0;i<toks.length;i++){
+    var clean=toks[i].replace(/[^가-힣]/g,"");
+    if(clean.length>v.length&&clean.indexOf(v)>=0)return true;
+  }
+  return false;
+}
 function clipMatchFor(c){
   if(!c||(c.stage!=="words"&&c.stage!=="scenes"&&c.stage!=="changes")||!c.prompt)return null;
   if(c.prompt==="사과"||c.prompt==="사과하다"||c.prompt==="하자")return null;
@@ -3903,8 +3942,9 @@ function clipMatchFor(c){
     var re=wordLineRe(v);
     clipPool().forEach(function(cl){
       cl.lines.forEach(function(l){
-        if(re.test(l[1])&&!wordBlacklisted(l[1],v)&&!(v==="나라"&&l[1].indexOf("나라고")>=0)){
-          var score=(cl.tab==="variety"?0:cl.tab==="drama"?100000:200000)+l[1].length;
+        var strict=re.test(l[1])&&!wordBlacklisted(l[1],v)&&!(v==="나라"&&l[1].indexOf("나라고")>=0);
+        if(strict||wordLooseHit(l[1],v)){
+          var score=(cl.tab==="variety"?0:cl.tab==="drama"?100000:200000)+(strict?0:50000)+l[1].length;
           if(!best||score<best.score)best={score:score,bvid:cl.bvid,page:cl.page||1,start:(l[3]!=null?l[3]:(cl.start||0)),line:l[1],zh:l[2],src:cl.group,mark:v,kind:cl.tab};
         }
       });
@@ -3981,6 +4021,10 @@ function songLineMatchFor(c){
     for(var pi=0;pi<__songLinePool.length;pi++){var k=__songLinePool[pi];
       if(re.test(k.line)&&!wordBlacklisted(k.line,vars[vi])){hit={line:k.line,zh:k.zh,bvid:k.bvid,start:k.start||0,mark:vars[vi],song:k.song,artist:k.artist};break;}}
   }
+  for(var vj=0;vj<vars.length&&!hit;vj++){
+    for(var pj=0;pj<__songLinePool.length;pj++){var k2=__songLinePool[pj];
+      if(wordLooseHit(k2.line,vars[vj])){hit={line:k2.line,zh:k2.zh,bvid:k2.bvid,start:k2.start||0,mark:vars[vj],song:k2.song,artist:k2.artist};break;}}
+  }
   __songMatchCache[c.id]=hit;
   return hit;
 }
@@ -4019,6 +4063,8 @@ function cardSentenceVideoHTML(c){
   if(s)return sentenceVideoHTML("🎤 歌词里这一句 · "+(s.artist?s.artist+" ":"")+"《"+s.song+"》 · 含这个词",s.line,s.zh,s.bvid,s.start,s.mark,1);
   var sc=sceneClipMatchFor(c);
   if(sc)return sentenceVideoHTML((sc.kind==="variety"?"📺 综艺片段里这一句含「":sc.kind==="anime"?"🐧 动画片段里这一句含「":"📺 韩剧片段里这一句含「")+sc.mark+"」 · "+sc.src+" · 含韩语字幕",sc.line,sc.zh,sc.bvid,sc.start,sc.mark,sc.page);
+  if(c.stage==="words"||c.stage==="grammar"||c.stage==="scenes"||c.stage==="changes")
+    return '<div class="kpop"><div class="meta">🎬 例句视频还没配上这一张：没找到台词里正好有'+(c.stage==="grammar"?"这个语法":"「"+esc(c.prompt)+"」")+'的片段，不拿对不上的视频凑数，先点上面例句听标准女声整句。</div></div>';
   return "";
 }
 function detailHTML(c,auto,noVideo){
@@ -4537,7 +4583,7 @@ document.getElementById("app").addEventListener("click",function(e){
       window.__segTimer=setTimeout(function(){ifr.src=ifr.src.replace("autoplay=1","autoplay=0");segBtn.textContent="↻ 再播这一段";},seg*1000);}
     return;}
   var yon=t.closest("[data-yonsei]");
-  if(yon){var yp=document.getElementById("yonseiplayer");if(yp){stopOtherAudio();if(typeof bgmDuckVideo==="function")bgmDuckVideo(100);yp.innerHTML='<iframe src="https://player.bilibili.com/player.html?bvid=BV1UL411v7GT&page='+yon.getAttribute("data-yonsei")+'&high_quality=1&autoplay=1&danmaku=0" allowfullscreen scrolling="no" frameborder="0" title="延世四十音真人老师带读"></iframe>';yp.scrollIntoView({behavior:"smooth",block:"center"});}return;}
+  if(yon){var yp=document.getElementById("yonseiplayer");if(yp){stopOtherAudio();if(typeof bgmDuckVideo==="function")bgmDuckVideo(100);yp.innerHTML='<iframe src="https://player.bilibili.com/player.html?bvid=BV1UL411v7GT&page='+yon.getAttribute("data-yonsei")+'&high_quality=1&autoplay=0&danmaku=0" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen scrolling="no" frameborder="0" title="延世四十音真人老师带读"></iframe>';yp.scrollIntoView({behavior:"smooth",block:"center"});}return;}
   var itab=t.closest("[data-interest-tab]");
   if(itab){stopOtherAudio();interestTab=itab.getAttribute("data-interest-tab");interestIdx=(store.pos&&store.pos["interest-"+interestTab])||0;if(!store.pos)store.pos={};store.pos.__interestTab=interestTab;store.lastView="riize";save();scoreResult=null;render();window.scrollTo(0,0);return;}
   if(t.closest("[data-interest-home]")){stopOtherAudio();interestTab=null;if(store.pos)store.pos.__interestTab=null;save();scoreResult=null;render();window.scrollTo(0,0);return;}
@@ -4624,13 +4670,13 @@ document.getElementById("app").addEventListener("click",function(e){
   if(ys){
     var yc=byId(ys.getAttribute("data-yonsei-sound"));
     if(yc){
-      var YP={"ㅏ":7,"ㅓ":7,"ㅗ":7,"ㅜ":7,"ㅡ":7,"ㅣ":7,"ㅐ":7,"ㅔ":7,"ㅑ":8,"ㅕ":8,"ㅛ":8,"ㅠ":8,"ㅒ":8,"ㅖ":8,"ㅘ":9,"ㅝ":9,"ㅚ":9,"ㅟ":9,"ㅢ":10,"ㅇ":11};
-      var ypage=YP[yc.prompt]||(yc.group.indexOf("紧音")>=0?3:/[ㅋㅌㅍㅊㅎ]/.test(yc.prompt)?4:2);
+      var yv=(typeof YONSEI_SOUND_VIDEO!=="undefined")?YONSEI_SOUND_VIDEO[yc.prompt]:null;
+      var ypage=yv?yv[0]:7,ystart=yv?yv[1]:0,yep=yv?yv[2]:"基本元音篇";
       var oldY=document.querySelector(".vidsheet");if(oldY)oldY.remove();
       var ysheet=document.createElement("div");ysheet.className="vidsheet";
       ysheet.innerHTML='<div class="vin"><h3>'+esc(yc.prompt)+' · 《延世韩国语》配套四十音真人老师带读</h3>'
-        +'<p class="note" style="margin:0">已跳到讲这一组音的那一集，跟着老师口型读 '+esc(yc.audioText)+'。</p>'
-        +'<div class="video"><iframe src="https://player.bilibili.com/player.html?bvid=BV1UL411v7GT&page='+ypage+'&high_quality=1&autoplay=1&danmaku=0" allowfullscreen scrolling="no" frameborder="0" title="延世四十音真人老师带读"></iframe></div>'
+        +'<p class="note" style="margin:0">已定位到'+esc(yep)+'讲 '+esc(yc.prompt)+' 的片段，从 '+fmtTime(ystart)+' 开始播，跟着老师口型读 '+esc(yc.audioText)+'。</p>'
+        +'<div class="video"><iframe src="https://player.bilibili.com/player.html?bvid=BV1UL411v7GT&cid='+((typeof YONSEI_VIDEO_CID!=="undefined"&&YONSEI_VIDEO_CID[ypage])||"")+'&page='+ypage+'&high_quality=1&autoplay=1&danmaku=0&t='+ystart+'" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen scrolling="no" frameborder="0" title="延世四十音真人老师带读 · '+esc(yc.prompt)+'"></iframe></div>'
         +'<div class="popbtns" style="margin-top:14px"><button class="primary" data-close-vid="1">关掉</button></div></div>';
       ysheet.addEventListener("click",function(e){if(e.target===ysheet||e.target.closest("[data-close-vid]")){ysheet.remove();window.__videoDuckUntil=0;if(window.bgmResumeSoon)bgmResumeSoon(900);}});
       stopOtherAudio();if(typeof bgmDuckVideo==="function")bgmDuckVideo(100);
@@ -4645,8 +4691,8 @@ document.getElementById("app").addEventListener("click",function(e){
       var old2=document.querySelector(".vidsheet");if(old2)old2.remove();
       var sheet=document.createElement("div");sheet.className="vidsheet";
       sheet.innerHTML='<div class="vin"><h3>'+esc(sc.prompt)+' · '+esc(v2.label)+'</h3>'
-        +'<p class="note" style="margin:0">已跳到讲 '+esc(sc.prompt)+' 的片段，跟着口型读。</p>'
-        +'<div class="video"><iframe src="https://player.bilibili.com/player.html?bvid='+v2.bvid+'&page='+v2.page+'&high_quality=1&autoplay=1&danmaku=0&t='+v2.start+'" allowfullscreen scrolling="no" frameborder="0" title="'+esc(v2.label)+'"></iframe></div>'
+        +'<p class="note" style="margin:0">已定位到讲 '+esc(sc.prompt)+' 的片段，从 '+fmtTime(v2.start)+' 开始播，跟着口型读。</p>'
+        +'<div class="video"><iframe src="https://player.bilibili.com/player.html?bvid='+v2.bvid+'&cid='+(v2.cid||"")+'&page='+v2.page+'&high_quality=1&autoplay=1&danmaku=0&t='+v2.start+'" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen scrolling="no" frameborder="0" title="'+esc(v2.label)+'"></iframe></div>'
         +'<div class="popbtns" style="margin-top:14px"><button class="primary" data-close-vid="1">关掉</button></div></div>';
       sheet.addEventListener("click",function(e){if(e.target===sheet||e.target.closest("[data-close-vid]")){sheet.remove();window.__videoDuckUntil=0;if(window.bgmResumeSoon)bgmResumeSoon(900);}});
       stopOtherAudio();if(typeof bgmDuckVideo==="function")bgmDuckVideo(100);
@@ -4659,7 +4705,7 @@ document.getElementById("app").addEventListener("click",function(e){
     var slot=vid.parentElement.querySelector(".video-slot");
     if(slot&&!slot.innerHTML){
       stopOtherAudio();if(typeof bgmDuckVideo==="function")bgmDuckVideo(100);
-      slot.innerHTML='<div class="video"><iframe src="https://player.bilibili.com/player.html?bvid='+vid.getAttribute("data-video")+'&page='+(vid.getAttribute("data-page")||1)+'&high_quality=1&autoplay=1&danmaku=0&t='+vid.getAttribute("data-start")+'" allowfullscreen scrolling="no" frameborder="0"></iframe></div>';
+      slot.innerHTML='<div class="video"><iframe src="https://player.bilibili.com/player.html?bvid='+vid.getAttribute("data-video")+'&cid='+(vid.getAttribute("data-cid")||"")+'&page='+(vid.getAttribute("data-page")||1)+'&high_quality=1&autoplay=1&danmaku=0&t='+vid.getAttribute("data-start")+'" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen scrolling="no" frameborder="0"></iframe></div>';
       vid.textContent="视频已在下面播放（需要网络）";
     }
     return;
@@ -5158,7 +5204,7 @@ document.addEventListener("pointerdown",function(e){
 function lyrVideoHTML(bvid,t,title){
   return '<iframe src="https://player.bilibili.com/player.html?bvid='+encodeURIComponent(bvid)
     +'&page=1&high_quality=1&autoplay=1&danmaku=0&t='+Math.max(0,Math.floor(t||0))
-    +'" allowfullscreen scrolling="no" frameborder="0" title="'+esc(title||"原唱视频")+'"></iframe>';
+    +'" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen scrolling="no" frameborder="0" title="'+esc(title||"原唱视频")+'"></iframe>';
 }
 function closeOtherLyrVideos(except){
   Array.prototype.forEach.call(document.querySelectorAll(".lyrvideo"),function(slot){
