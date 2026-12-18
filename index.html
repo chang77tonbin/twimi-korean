@@ -989,7 +989,22 @@ function audioURL(idx){
   urlCache[idx]=u;return u;
 }
 var playToken=0;
+var _dramaLineSet=null;
+function isDramaLine(text){
+  if(!text)return false;
+  if(!_dramaLineSet){
+    if(typeof SHORT_CLIPS==="undefined")return false;
+    _dramaLineSet={};
+    SHORT_CLIPS.forEach(function(c){
+      if(c.tab!=="drama")return;
+      (c.lines||[]).forEach(function(l){_dramaLineSet[l[1]]=1;});
+    });
+  }
+  return !!_dramaLineSet[text];
+}
 function playFile(file,text,btn,rate){
+  /* 韩剧句子用标准女声读，不用电视剧原声切片 */
+  if(isDramaLine(text)){cancelTTS();try{player.pause();}catch(e){}speakFallback(text,btn,rate);return;}
   boostPlayer();
   /* 四十音单音节：加速短读，不拉长音 */
   if(!rate&&text&&/^[\uAC00-\uD7A3]$/.test(String(text).trim()))rate=1;
@@ -1072,10 +1087,13 @@ var ttsVoice=null;
 function pickVoice(){
   if(ttsVoice)return ttsVoice;
   var vs=speechSynthesis.getVoices()||[],pick=null;
-  /* 本地语音立刻出声；增强/网络语音第一次用要现下载，是整句延迟的大头 */
-  for(var i=0;i<vs.length;i++){if(/^ko/i.test(vs[i].lang)&&vs[i].localService){pick=vs[i];break;}}
-  if(!pick)for(var i2=0;i2<vs.length;i2++){if(/^ko/i.test(vs[i2].lang)&&/yuna|sunhi|injoon|heami/i.test(vs[i2].name)){pick=vs[i2];break;}}
-  if(!pick)for(var j=0;j<vs.length;j++){if(/^ko/i.test(vs[j].lang)){pick=vs[j];break;}}
+  /* 标准女声：优先韩语女声（Yuna/SunHi/Heami/Seoyeon 等），不用男声 */
+  var female=/yuna|sunhi|heami|seoyeon|jiyoung|sora|narae|female|여성/i;
+  var male=/injoon|male|남성/i;
+  for(var i=0;i<vs.length;i++){if(/^ko/i.test(vs[i].lang)&&vs[i].localService&&female.test(vs[i].name)){pick=vs[i];break;}}
+  if(!pick)for(var i2=0;i2<vs.length;i2++){if(/^ko/i.test(vs[i2].lang)&&female.test(vs[i2].name)){pick=vs[i2];break;}}
+  if(!pick)for(var i3=0;i3<vs.length;i3++){if(/^ko/i.test(vs[i3].lang)&&vs[i3].localService&&!male.test(vs[i3].name)){pick=vs[i3];break;}}
+  if(!pick)for(var j=0;j<vs.length;j++){if(/^ko/i.test(vs[j].lang)&&!male.test(vs[j].name)){pick=vs[j];break;}}
   if(pick)ttsVoice=pick;
   return pick;
 }
@@ -1093,7 +1111,7 @@ function primeTTS(){
     speechSynthesis.speak(u);
   }catch(e){ttsPrimed=false;}
 }
-function speakFallback(text,btn,rate){
+function speakFallback(text,btn,rate,onend){
   if(window.bgmDuck)bgmDuck();
   if(!text||!("speechSynthesis" in window))return;
   ttsPrimed=true;
@@ -1104,8 +1122,9 @@ function speakFallback(text,btn,rate){
     var u=new SpeechSynthesisUtterance(text);
     u.lang="ko-KR";u.volume=1;u.rate=(text&&text.length<=2)?Math.max(rate||1,1):(rate||.95);u.pitch=1;
     u.onend=u.onerror=function(){
-      if(btn&&playingBtn===btn)stopMark();
+      if(btn&&playingBtn===btn&&!onend)stopMark();
       if(window.bgmResumeSoon)bgmResumeSoon(900);
+      if(onend)onend();
     };
     var pick=pickVoice();if(pick)u.voice=pick;
     var speakNow=function(){try{speechSynthesis.speak(u);
@@ -1152,10 +1171,11 @@ function playSongLine(text,btn,rate){
   return true;
 }
 
-/* 读音快+自然：韩剧每句是原片原声切片(aud16-20)，打开片段就后台预加载这一部的分片，
-   手指按下按钮时也提前加载，点下立刻播；慢速用原声降速不变调，不用机器音。 */
+/* 韩剧句子播放用标准女声，不用电视剧原声切片(aud16-20 不再加载)；
+   动画/歌曲/单词句子走预录标准女声分片，手指按下时提前加载，点下立刻播。 */
 var AUD_CMAP={"5":5,"6":6,"7":7,"9":9,"A":10,"B":11,"C":12,"D":13,"E":14,"F":15,"G":16,"H":17,"I":18,"J":19,"K":20,"L":21,"M":22,"N":23,"O":24,"P":25,"Q":26,"R":27,"S":28,"T":29,"U":30,"V":31,"W":32,"X":33,"Y":34,"Z":35};
 function chunkForText(text){
+  if(isDramaLine(text))return 0;
   var digits=(text&&typeof AUDKEY!=="undefined"&&AUDKEY[text])||"";
   for(var i=0;i<digits.length;i++)if(AUD_CMAP[digits[i]])return AUD_CMAP[digits[i]];
   if(digits.indexOf("8")>=0)return 8;
@@ -1184,6 +1204,7 @@ function playLinesSeq(lines,btn,rate){
       if(myToken!==playToken)return;
       if(i>=lines.length){window.__seqPlaying=false;stopMark();return;}
       var text=lines[i][1];i++;
+      if(isDramaLine(text)){speakFallback(text,btn,rate,function(){setTimeout(next,180);});return;}
       var e=(typeof NEWAUD!=="undefined"&&NEWAUD[text])||null;
       if(!e){speakFallback(text,btn,rate);setTimeout(next,Math.max(900,text.length*220));return;}
       try{
@@ -1350,11 +1371,27 @@ var session=null,match=null;
 var TABS=[["home","目录"],["intro","40音"],["words","单词"],["grammar","语法"],["scenes","句子"],["match","消消乐"],["riize","兴趣练习"],["review","复习"]];
 var _tabsView=null;
 function renderTabs(){
-  _tabsView=view;
-  document.getElementById("tabs").innerHTML=TABS.map(function(t){
+  var tabsEl=document.getElementById("tabs");
+  if(!tabsEl)return;
+  if(!tabsEl.children.length){
     var dots={home:"#4f9fd0",words:"#e0527e",grammar:"#d9a91e",scenes:"#dd8438",intro:"#7a6fc0",match:"#d94f70",riize:"#e86a4e",review:"#43965a"};
-    return '<button class="'+(view===t[0]?"on":"")+'" data-tab="'+t[0]+'"><i class="tabdot" style="background:'+dots[t[0]]+'"></i>'+t[1]+'</button>';
-  }).join("");
+    tabsEl.innerHTML=TABS.map(function(t){
+      return '<button data-tab="'+t[0]+'"><i class="tabdot" style="background:'+dots[t[0]]+'"></i>'+t[1]+'</button>';
+    }).join("");
+  }
+  _tabsView=view;
+  Array.prototype.forEach.call(tabsEl.children,function(b){
+    b.classList.toggle("on",b.getAttribute("data-tab")===view);
+  });
+}
+function switchTab(b){
+  var next=b.getAttribute("data-tab");
+  document.querySelectorAll(".popwrap,.sheetwrap,.writewrap,.mnsheet,.vidsheet").forEach(function(el){el.remove();});
+  if(deck){deck.sheet=false;deck.pop=false;}
+  if(next==="riize"&&view!=="riize"&&typeof interestTab!=="undefined")interestTab=null;
+  view=next;session=null;match=null;drill=null;query="";sourceFilter="all";
+  if(view==="riize"&&typeof loadAudChunk==="function")loadAudChunk(8);
+  render();window.scrollTo(0,0);
 }
 document.addEventListener("pointerdown",function(e){
   var b=e.target.closest?e.target.closest("button,.modcard,.intmod"):null;
@@ -1366,15 +1403,15 @@ document.addEventListener("pointerdown",function(e){
 var _tabPointerAt=0;
 document.getElementById("tabs").addEventListener("pointerdown",function(e){
   var b=e.target.closest("[data-tab]");if(!b)return;
-  var v=b.getAttribute("data-tab");if(v===view&&!session&&!drill)return;
+  if(b.getAttribute("data-tab")===view&&!session&&!drill)return;
   _tabPointerAt=Date.now();
-  view=v;session=null;match=null;drill=null;query="";sourceFilter="all";
-  requestAnimationFrame(function(){render();window.scrollTo(0,0);});
+  requestAnimationFrame(function(){switchTab(b);});
 },{passive:true});
 document.getElementById("tabs").addEventListener("click",function(e){
   if(Date.now()-_tabPointerAt<600)return;
   var b=e.target.closest("[data-tab]");if(!b)return;
-  view=b.getAttribute("data-tab");session=null;match=null;drill=null;query="";sourceFilter="all";render();window.scrollTo(0,0);
+  if(b.getAttribute("data-tab")===view&&!session&&!drill)return;
+  switchTab(b);
 });
 
 var GUARDIANS={
@@ -2139,19 +2176,28 @@ var clipZhOff=false;
 function clipHTML(clip,allLines,group){
   var lines=(allLines&&allLines.length)?allLines:clip.lines;
   var words=clip.words||((typeof CLIP_WORDS!=="undefined"&&CLIP_WORDS[clip.key])||[]);
+  if(!lines)lines=[];if(!clip.grammar)clip.grammar=[];if(!clip.scene)clip.scene="";
+  /* 阅读理解 + 逐句跟练合并成一部分：每句原声/标准女声/慢速/跟读，翻译可隐藏 */
   var html='<div class="clipsec">'
-  +'<div class="clipstep"><h4><span class="n">1</span>阅读理解'
+  +'<div class="clipstep"><h4><span class="n">1</span>阅读跟练'
   +'<button class="clipzhtoggle" data-clip-zh="1">'+(clipZhOff?"显示翻译":"隐藏翻译自测")+'</button></h4><div class="readpass">';
   lines.forEach(function(l,i){
     var common=isCommonLine(l[1]);
+    var best=(group&&store.scores)?store.scores[group+"|"+l[1]]:null;
     html+='<div class="clipline'+(common?" common":"")+'"><div class="cliprow"><span class="clipnum">'+(i+1)+'</span><span class="spk">'+esc(l[0]||("第"+(i+1)+"句"))+'</span>'
-    +(l[3]!=null?'<button class="cliptime" data-line-seek="'+l[3]+'" title="点一下，视频跳到这一句">▶ '+fmtClipTime(l[3])+'</button>':"")
-    +(common?'<span class="commonbadge">常用</span>':"")+'</div>'
-    +'<button class="clipko" data-std-say="'+esc(l[1])+'" aria-label="听这一句">'+esc(l[1])+' 🔊</button>'
-    +(clipZhOff?"":'<div class="clipzh">'+esc(l[2])+'</div>')+'</div>';
+    +(common?'<span class="commonbadge">常用</span>':"")
+    +(best?'<span class="clipbest">跟读最高 '+best+' 分</span>':"")+'</div>'
+    +'<button class="clipko" data-std-say="'+esc(l[1])+'" aria-label="标准女声听这一句">'+esc(l[1])+' 🔊</button>'
+    +(clipZhOff?"":'<div class="clipzh">'+esc(l[2])+'</div>')
+    +'<div class="clipacts">'
+    +(l[3]!=null?'<button class="cliptime" data-line-seek="'+l[3]+'" title="原声：视频跳到这一句">▶ 原声 '+fmtClipTime(l[3])+'</button>':"")
+    +'<button data-std-say="'+esc(l[1])+'">🔊 标准女声</button>'
+    +'<button data-slow-say="'+esc(l[1])+'">🐢 慢速</button>'
+    +'<button data-clip-read="'+esc(l[1])+'">🎙 跟读打分</button>'
+    +'</div></div>';
   });
   html+='</div></div>'
-  +'<div class="clipstep"><h4><span class="n">2</span>重点记忆<span class="cnt2">从这段里挑出的常用单词和语法，先背这些</span></h4>'
+  +'<div class="clipstep"><h4><span class="n">2</span>重点记忆</h4>'
   +'<div class="keyhead">⭐ 常用单词（点词听读音）</div><div class="wordgrid">'
   +words.map(function(w){
       return '<button class="wordcard" data-std-say="'+esc(w[0])+'" aria-label="听 '+esc(w[0])+'"><span class="wk">'+esc(w[0])+' 🔊</span>'
@@ -2161,20 +2207,7 @@ function clipHTML(clip,allLines,group){
   +'<div class="gramnotes" style="margin-top:0">'
   +clip.grammar.map(function(g){return '<p><b>'+esc(g[0])+'</b> — '+esc(g[1])+'</p>';}).join("")+'</div>'
   +'<div class="clipscene"><b>应用场景（这样套用）</b><p>'+esc(clip.scene)+'</p></div></div>'
-  +'<div class="clipstep"><h4><span class="n">3</span>逐句跟练<span class="cnt2">听一句、慢速跟一遍、再跟读打分</span></h4>';
-  lines.forEach(function(l,i){
-    var best=(group&&store.scores)?store.scores[group+"|"+l[1]]:null;
-    html+='<div class="clipline"><div class="cliprow"><span class="clipnum">'+(i+1)+'</span><span class="spk">'+esc(l[0]||("第"+(i+1)+"句"))+'</span>'
-    +(l[3]!=null?'<button class="cliptime" data-line-seek="'+l[3]+'" title="点一下，视频跳到这一句">▶ '+fmtClipTime(l[3])+'</button>':"")
-    +(best?'<span class="clipbest">跟读最高 '+best+' 分</span>':"")+'</div>'
-    +'<button class="clipko" data-std-say="'+esc(l[1])+'" aria-label="听这一句">'+esc(l[1])+' 🔊</button>'
-    +'<div class="clipacts">'
-    +'<button data-std-say="'+esc(l[1])+'">🔊 听一句</button>'
-    +'<button data-slow-say="'+esc(l[1])+'">🐢 慢速跟练</button>'
-    +'<button data-clip-read="'+esc(l[1])+'">🎙 跟读打分</button>'
-    +'</div></div>';
-  });
-  html+='</div></div>';
+  +'</div>';
   return html;
 }
 /* 一分钟短片段：啵乐乐按中韩双语正片字幕逐句核对，只看标注的这一分钟左右，台词就是这一段全部的话；
@@ -2429,9 +2462,9 @@ function interestDeck(tab){
   return deck;
 }
 var INTEREST_MODS=[
-  ["riize","🎤","TWS","16首全曲歌词全放页面 · 点每句，我逐个单词和语法讲给你听"],
-  ["anime","🐧","动画片","啵乐乐12段短片段 · 每段都有视频 · 全部台词阅读理解 · 重点单词语法 · 逐句跟练"],
-  ["drama","📺","韩剧","5部剧30段台词 · 每段都有视频 · 全部台词阅读理解 · 重点单词语法 · 逐句跟练"]
+  ["riize","🎤","TWS"],
+  ["anime","🐧","动画片"],
+  ["drama","📺","韩剧"]
 ];
 function riizeHTML(){
   var skins=["chair","heart","chef","house","snow","heart"];
@@ -2440,33 +2473,35 @@ function riizeHTML(){
     +'</div>';
   if(interestTab==="riize")return songPageHTML();
   if(!interestTab){
-    return mascots+'<h2>兴趣练习</h2><p class="note">我陪你练：TWS 每首歌的歌词全部放在页面上，点任意一句，我就把这句的每个单词和语法讲给你听；动画片和韩剧是约一分半的短片段，台词全部写出来逐句跟练。</p>'+'<div class="intmods">'
+    return mascots+'<h2>兴趣练习</h2>'+'<div class="intmods">'
     +INTEREST_MODS.map(function(m){
-        var n=interestDeck(m[0]).length;
         return '<button class="intmod '+m[0]+'" data-interest-tab="'+m[0]+'"><span class="imicon">'+m[1]+'</span>'
-        +'<span class="immain"><span class="imname">'+m[2]+'</span><span class="imdesc">'+m[3]+(m[0]==="riize"?'':' · 共 '+n+' 段')+'</span></span>'
+        +'<span class="immain"><span class="imname">'+m[2]+'</span></span>'
         +'<span class="imgo">›</span></button>';
       }).join("")
     +'</div>';
   }
   var mod=INTEREST_MODS.filter(function(m){return m[0]===interestTab;})[0];
+  if(!mod){interestTab=null;return riizeHTML();}
   var deck=interestDeck(interestTab);
-  if(interestIdx<0||interestIdx>=deck.length)interestIdx=0;
+  if(!deck||!deck.length){interestTab=null;return riizeHTML();}
+  if(!(interestIdx>=0)||interestIdx>=deck.length)interestIdx=0;
   var it=deck[interestIdx];
+  if(!it){interestTab=null;return riizeHTML();}
   if(it.clip&&it.clip.lines&&it.clip.lines.length)preloadForText(it.clip.lines[0][1]);
   var best=store.scores&&store.scores[it.group+"|"+it.line];
   var html=mascots
   +'<div class="inttop"><button class="intback" data-interest-home="1">‹ 三个模块</button>'
   +'<h2>'+mod[1]+' '+mod[2]+'</h2><span class="cnt">'+(interestIdx+1)+'/'+deck.length+(best?' · 最高 '+best+'分':"")+'</span></div>'
   +'<div class="deckprog"><i style="width:'+Math.round((interestIdx+1)/deck.length*100)+'%"></i></div>'
-  +(interestTab==="drama"?'<select class="songsel" data-song-select="1" aria-label="选韩剧片段">'
-    +deck.map(function(d,i){return '<option value="'+i+'"'+(i===interestIdx?' selected':'')+'>第'+(i+1)+'段 · '+esc(d.group)+'</option>';}).join("")
-    +'</select>':"")
+  +(interestTab==="drama"?'<div class="dramacat"><div class="dramachips">'
+    +deck.map(function(d,i){return '<button class="dramachip'+(i===interestIdx?' on':'')+'" data-interest-jump="'+i+'" title="'+esc(d.group)+'">'+(i+1)+'</button>';}).join("")
+    +'</div></div>':"")
   +'<section class="intcard glass" id="intcard" aria-label="'+esc(it.line)+'">'
   +'<div><span class="pill">'+esc(it.group)+(it.clip?' · '+esc(it.clip.title):'')+'</span></div>'
   +(it.bvid&&interestTab!=="riize"?'<div class="intvideo"><iframe src="https://player.bilibili.com/player.html?bvid='+it.bvid+'&page='+(it.vpage||1)+'&high_quality=1&autoplay=0&danmaku=0&t='+it.start+'" allowfullscreen scrolling="no" frameborder="0" title="'+esc(it.vlabel)+'"></iframe></div>'
-    +'<div class="intvlabel"><span>▶ 约一分半片段 · '+esc(it.vlabel)+'</span><a href="https://www.bilibili.com/video/'+it.bvid+(it.vpage>1?'?p='+it.vpage:'')+'" target="_blank" rel="noopener">在B站打开 ›</a></div>'
-    +(it.seg?'<div style="margin-top:8px"><button class="primary" data-seg-play="'+it.seg+'">▶ 播放这一段</button></div>':""):(interestTab==="riize"?"":'<div class="intvlabel"><span>这一段暂时没有带韩语字幕的视频，先看下面台词逐句跟读</span></div>'));
+    +'<div class="intvlabel"><a href="https://www.bilibili.com/video/'+it.bvid+(it.vpage>1?'?p='+it.vpage:'')+'" target="_blank" rel="noopener">在B站打开 ›</a></div>'
+    +(it.seg?'<div style="margin-top:8px"><button class="primary" data-seg-play="'+it.seg+'">▶ 播放这一段</button></div>':""):"");
   if(it.clip){
     html+=clipHTML(it.clip,it.allLines,it.group);
   }else{
@@ -2486,7 +2521,7 @@ function riizeHTML(){
   }
   html+=(interestTab==="riize"?"":'<div class="lyricbtns">'
   +(it.clip
-    ?'<button class="primary" data-clip-say-all="1">🔊 逐句连播</button>'
+    ?'<button class="primary" data-clip-say-all="1">🔊 '+(interestTab==="drama"?"标准女声逐句连播":"逐句连播")+'</button>'
      +'<button data-clip-say-all="0.7">🐢 慢速逐句连播</button>'
     :'<button class="primary" data-std-say="'+esc(it.line)+'">🔊 标准发音整段</button>'
      +'<button data-slow-say="'+esc(it.line)+'">🐢 慢速逐字</button>')
@@ -3736,14 +3771,30 @@ function render(){
   var tc=document.getElementById("themecolor");if(tc)tc.setAttribute("content",bgc);
   renderTabs();
   var app=document.getElementById("app");
-  if(drill)app.innerHTML=drillHTML();
-  else if(session)app.innerHTML=sessionHTML();
-  else if(view==="home")app.innerHTML=homeHTML();
-  else if(view==="intro")app.innerHTML=introHTML();
-  else if(view==="match")app.innerHTML=matchHTML();
-  else if(view==="riize")app.innerHTML=riizeHTML();
-  else if(view==="review")app.innerHTML=reviewHTML();
-  else app.innerHTML=deckHTML(view);
+  try{
+    if(drill)app.innerHTML=drillHTML();
+    else if(session)app.innerHTML=sessionHTML();
+    else if(view==="home")app.innerHTML=homeHTML();
+    else if(view==="intro")app.innerHTML=introHTML();
+    else if(view==="match")app.innerHTML=matchHTML();
+    else if(view==="riize")app.innerHTML=riizeHTML();
+    else if(view==="review")app.innerHTML=reviewHTML();
+    else app.innerHTML=deckHTML(view);
+  }catch(err){
+    /* 出错留在当前模块，不闪退回主页 */
+    drill=null;session=null;deck=null;
+    try{
+      if(view==="riize"){interestTab=null;app.innerHTML=riizeHTML();}
+      else if(view==="intro")app.innerHTML=introHTML();
+      else if(view==="match"){match=null;app.innerHTML=matchHTML();}
+      else if(view==="review")app.innerHTML=reviewHTML();
+      else if(view==="home")app.innerHTML=homeHTML();
+      else app.innerHTML=deckHTML(view);
+    }catch(e2){
+      app.innerHTML='<div class="empty">这一页卡住了，点下面任意按钮重新进入。</div>';
+    }
+    document.body.setAttribute("data-view",view);renderTabs();
+  }
   var q=document.getElementById("deckq");
   if(q){q.oninput=function(){query=q.value.trim();var pos=q.selectionStart;render();var nq=document.getElementById("deckq");if(nq){nq.focus();try{nq.setSelectionRange(pos,pos);}catch(e){}}};}
   var din=document.getElementById("drillinput");
@@ -4347,11 +4398,9 @@ function songPageHTML(){
   var songs=RIIZE_SONGS.slice(0,16),song=currentSong();
   songSelTitle=song.title;
   var entry=ensureLyrics(song),lines=entry.lines;
-  var status=entry.state==="full"
-    ?"全曲共 "+lines.length+" 句，全部在下面。点任意一句先听读音，再展开看每个单词和语法讲解。"
-    :entry.state==="loading"
-      ?"我正在把全曲歌词搬进来，先看重点句，马上就全了…"
-      :"全曲歌词这次没拉下来，先学这 "+lines.length+" 句重点句。 <button data-lyr-retry=\"1\">再拉一次全曲</button>";
+  var status=entry.state==="fallback"
+    ?'<button data-lyr-retry="1">再拉一次全曲</button>'
+    :"";
   var scoredIdx=-1;
   if(scoreResult&&scoreResult.song===song.title)
     for(var i=0;i<lines.length;i++)if(lines[i].line===scoreResult.line){scoredIdx=i;break;}
@@ -4364,7 +4413,7 @@ function songPageHTML(){
     +songs.map(function(g,i){
       return '<option value="'+esc(g.title)+'"'+(g.title===song.title?" selected":"")+'>'+(i+1)+'. '+esc(g.title)+'</option>';
     }).join("")+'</select>'
-    +'<p class="lyrstatus">'+status+'</p>'
+    +(status?'<p class="lyrstatus">'+status+'</p>':"")
     +'<div class="lyrvideo" id="songvideo" hidden></div>'
     +'<div class="lyrlist" aria-label="'+esc(song.title)+' 全曲歌词">';
   lines.forEach(function(l,idx){
